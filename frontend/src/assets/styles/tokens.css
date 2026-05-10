@@ -1,0 +1,70 @@
+/* Design Tokens · Liquid Glass · 双主题 */
+:root[data-theme="dark"] {
+  --bg-base: #0a1628;
+  --bg-surface: #142438;
+  --text-primary: #EAF2FF;
+  --text-secondary: #8BA3C7;
+  --text-hint: #4F6685;
+  --divider: rgba(139, 163, 199, 0.18);
+
+  /* Liquid Glass: 半透明 + 双层渐变 + 高光 */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  --glass-bg-fallback: rgba(20, 36, 56, 0.45);
+  --glass-border-color: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.35);
+  --shadow-elev:
+    0 8px 32px rgba(10, 22, 40, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+}
+
+:root[data-theme="light"] {
+  --bg-base: #F4F7FB;
+  --bg-surface: #FFFFFF;
+  --text-primary: #0A1628;
+  --text-secondary: #5A6B82;
+  --text-hint: #94A3B8;
+  --divider: rgba(10, 22, 40, 0.08);
+
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.40) 50%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
+  --glass-bg-fallback: rgba(255, 255, 255, 0.65);
+  --glass-border-color: rgba(255, 255, 255, 0.55);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --shadow-elev:
+    0 8px 32px rgba(30, 90, 142, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(10, 22, 40, 0.08);
+}
+
+/* 强调色不随主题变化 */
+:root {
+  --apec-deep: #0a1628;
+  --apec-deep-2: #142438;
+  --apec-gold: #F7B500;
+  --apec-gold-soft: #FFD76B;
+  --apec-teal: #2BB6A6;
+  --apec-teal-soft: #4DD8C8;
+  --success: #3DDC97;
+  --warning: #F7B500;
+  --danger: #FF6B9D;
+
+  --grad-night: linear-gradient(180deg, #0a1628 0%, #142438 100%);
+  --grad-gold: linear-gradient(135deg, #F7B500 0%, #FFD76B 50%, #F7B500 100%);
+  --grad-apec: linear-gradient(135deg, #2BB6A6 0%, #1E5A8E 50%, #0a1628 100%);
+
+  /* Liquid Glass: 更强的模糊和饱和度，模拟 macOS / iOS 26 的玻璃质感 */
+  --glass-blur: saturate(200%) blur(28px);
+  --glass-blur-strong: saturate(220%) blur(40px);
+  --radius-card: 18px;
+  --radius-chip: 999px;
+}
