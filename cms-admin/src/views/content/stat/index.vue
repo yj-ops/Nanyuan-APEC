@@ -10,6 +10,16 @@
 
     <el-card shadow="hover" class="mb-[10px]">
       <el-form :inline="true">
+        <el-form-item label="街道">
+          <el-select v-model="query.streetId" placeholder="请选择街道" style="width: 240px" @change="getData">
+            <el-option
+              v-for="street in streets"
+              :key="street.id"
+              :label="`${street.streetName}（${street.streetCode}）`"
+              :value="street.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="开始时间">
           <el-date-picker v-model="dateRange.from" type="datetime" placeholder="可不填" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
@@ -52,8 +62,11 @@
 <script setup name="ContentStat" lang="ts">
 import { getPoiTop, getStatOverview } from '@/api/content/stat';
 import { PoiTopItem, StatOverview } from '@/api/content/stat/types';
+import { listManageableStreet } from '@/api/content/street';
+import { CmsStreetVO } from '@/api/content/street/types';
 
 const loading = ref(false);
+const streets = ref<CmsStreetVO[]>([]);
 const overview = reactive<StatOverview>({
   totalEvents: 0,
   pageViews: 0,
@@ -61,6 +74,9 @@ const overview = reactive<StatOverview>({
   uniqueSessions: 0
 });
 const poiTop = ref<PoiTopItem[]>([]);
+const query = reactive({
+  streetId: undefined as string | number | undefined
+});
 const dateRange = reactive({
   from: '',
   to: ''
@@ -69,9 +85,10 @@ const dateRange = reactive({
 const getData = async () => {
   loading.value = true;
   try {
+    const params = { streetId: query.streetId, from: dateRange.from, to: dateRange.to };
     const [overviewRes, topRes] = await Promise.all([
-      getStatOverview({ from: dateRange.from, to: dateRange.to }),
-      getPoiTop(10)
+      getStatOverview(params),
+      getPoiTop(10, params)
     ]);
     Object.assign(overview, overviewRes.data || {});
     poiTop.value = topRes.data || [];
@@ -80,7 +97,18 @@ const getData = async () => {
   }
 };
 
-onMounted(getData);
+const getStreets = async () => {
+  const res = await listManageableStreet();
+  streets.value = res.data || [];
+  if (!query.streetId && streets.value.length) {
+    query.streetId = streets.value[0].id;
+  }
+};
+
+onMounted(async () => {
+  await getStreets();
+  await getData();
+});
 </script>
 
 <style scoped>

@@ -10,6 +10,16 @@
 
     <el-card shadow="hover" class="mb-[10px]">
       <el-form :model="queryParams" :inline="true">
+        <el-form-item label="街道">
+          <el-select v-model="queryParams.streetId" placeholder="请选择街道" style="width: 240px" @change="getList">
+            <el-option
+              v-for="street in streets"
+              :key="street.id"
+              :label="`${street.streetName}（${street.streetCode}）`"
+              :value="street.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="展示位置">
           <el-select v-model="queryParams.type" clearable placeholder="请选择" style="width: 160px">
             <el-option label="首页横幅" value="banner" />
@@ -78,6 +88,18 @@
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="760px" append-to-body>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="108px">
         <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="所属街道" prop="streetId">
+              <el-select v-model="form.streetId" placeholder="请选择街道" style="width: 100%">
+                <el-option
+                  v-for="street in streets"
+                  :key="street.id"
+                  :label="`${street.streetName}（${street.streetCode}）`"
+                  :value="street.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="中文标题" prop="titleZh">
               <el-input v-model="form.titleZh" placeholder="如 北美运动体验周" />
@@ -149,17 +171,21 @@
 <script setup name="ContentActivity" lang="ts">
 import { addActivity, delActivity, getActivity, listActivity, updateActivity, updateActivityStatus } from '@/api/content/activity';
 import { ActivityForm, ActivityQuery, ActivityVO } from '@/api/content/activity/types';
+import { listManageableStreet } from '@/api/content/street';
+import { CmsStreetVO } from '@/api/content/street/types';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
 const loading = ref(false);
 const total = ref(0);
 const activityList = ref<ActivityVO[]>([]);
+const streets = ref<CmsStreetVO[]>([]);
 const formRef = ref<ElFormInstance>();
 
 const queryParams = reactive<ActivityQuery>({
   pageNum: 1,
   pageSize: 10,
+  streetId: undefined,
   type: '',
   status: '',
   keyword: ''
@@ -169,6 +195,7 @@ const dialog = reactive({ visible: false, title: '' });
 
 const initForm: ActivityForm = {
   id: undefined,
+  streetId: undefined,
   titleZh: '',
   titleEn: '',
   type: 'banner',
@@ -184,6 +211,7 @@ const initForm: ActivityForm = {
 const form = reactive<ActivityForm>({ ...initForm });
 
 const rules: ElFormRules = {
+  streetId: [{ required: true, message: '请选择街道', trigger: 'change' }],
   titleZh: [{ required: true, message: '请输入中文标题', trigger: 'blur' }],
   type: [{ required: true, message: '请选择展示位置', trigger: 'change' }],
   startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
@@ -208,6 +236,7 @@ const reset = () => {
 
 const resetQuery = () => {
   queryParams.pageNum = 1;
+  queryParams.streetId = streets.value[0]?.id;
   queryParams.type = '';
   queryParams.status = '';
   queryParams.keyword = '';
@@ -216,6 +245,7 @@ const resetQuery = () => {
 
 const handleAdd = () => {
   reset();
+  form.streetId = queryParams.streetId;
   dialog.title = '新增活动横幅';
   dialog.visible = true;
 };
@@ -256,5 +286,16 @@ const handleDelete = async (row: ActivityVO) => {
   await getList();
 };
 
-onMounted(getList);
+const getStreets = async () => {
+  const res = await listManageableStreet();
+  streets.value = res.data || [];
+  if (!queryParams.streetId && streets.value.length) {
+    queryParams.streetId = streets.value[0].id;
+  }
+};
+
+onMounted(async () => {
+  await getStreets();
+  await getList();
+});
 </script>

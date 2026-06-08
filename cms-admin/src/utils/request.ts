@@ -104,6 +104,7 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (res: AxiosResponse) => {
+    const hideErrorMessage = res.config.headers?.hideErrorMessage === true || res.config.headers?.hideErrorMessage === 'true';
     if (import.meta.env.VITE_APP_ENCRYPT === 'true') {
       // 加密后的 AES 秘钥
       const keyStr = res.headers[encryptHeader];
@@ -152,19 +153,26 @@ service.interceptors.response.use(
       }
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。');
     } else if (code === HttpStatus.SERVER_ERROR) {
-      ElMessage({ message: msg, type: 'error' });
+      if (!hideErrorMessage) {
+        ElMessage({ message: msg, type: 'error' });
+      }
       return Promise.reject(new Error(msg));
     } else if (code === HttpStatus.WARN) {
-      ElMessage({ message: msg, type: 'warning' });
+      if (!hideErrorMessage) {
+        ElMessage({ message: msg, type: 'warning' });
+      }
       return Promise.reject(new Error(msg));
     } else if (code !== HttpStatus.SUCCESS) {
-      ElNotification.error({ title: msg });
+      if (!hideErrorMessage) {
+        ElNotification.error({ title: msg });
+      }
       return Promise.reject('error');
     } else {
       return Promise.resolve(res.data);
     }
   },
   (error: any) => {
+    const hideErrorMessage = error.config?.headers?.hideErrorMessage === true || error.config?.headers?.hideErrorMessage === 'true';
     let { message } = error;
     if (message == 'Network Error') {
       message = '后端接口连接异常';
@@ -173,7 +181,9 @@ service.interceptors.response.use(
     } else if (message.includes('Request failed with status code')) {
       message = '系统接口' + message.substr(message.length - 3) + '异常';
     }
-    ElMessage({ message: message, type: 'error', duration: 5 * 1000 });
+    if (!hideErrorMessage) {
+      ElMessage({ message: message, type: 'error', duration: 5 * 1000 });
+    }
     return Promise.reject(error);
   }
 );

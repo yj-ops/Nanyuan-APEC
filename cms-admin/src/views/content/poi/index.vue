@@ -2,6 +2,16 @@
   <div class="p-2">
     <el-card shadow="hover" class="mb-[10px]">
       <el-form :model="queryParams" :inline="true">
+        <el-form-item label="街道">
+          <el-select v-model="queryParams.streetId" placeholder="请选择街道" style="width: 240px" @change="handleStreetChange">
+            <el-option
+              v-for="street in streets"
+              :key="street.id"
+              :label="`${street.streetName}（${street.streetCode}）`"
+              :value="street.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="分类">
           <el-select v-model="queryParams.category" clearable placeholder="请选择分类">
             <el-option label="南园" value="nanyuan" />
@@ -12,6 +22,13 @@
           <el-select v-model="queryParams.enabled" clearable placeholder="请选择状态">
             <el-option label="启用" :value="1" />
             <el-option label="停用" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="发布">
+          <el-select v-model="queryParams.publishStatus" clearable placeholder="请选择发布状态">
+            <el-option label="草稿" value="draft" />
+            <el-option label="已发布" value="published" />
+            <el-option label="已下架" value="offline" />
           </el-select>
         </el-form-item>
         <el-form-item label="关键词">
@@ -51,6 +68,13 @@
           </template>
         </el-table-column>
         <el-table-column label="排序" prop="sortOrder" width="90" />
+        <el-table-column label="发布状态" width="100" align="center">
+          <template #default="scope">
+            <el-tag :type="publishStatusType(scope.row.publishStatus)">
+              {{ publishStatusLabel(scope.row.publishStatus) }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="启用" width="110" align="center">
           <template #default="scope">
             <el-switch
@@ -59,9 +83,11 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" align="center">
+        <el-table-column label="操作" width="250" align="center">
           <template #default="scope">
             <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)">编辑</el-button>
+            <el-button v-if="scope.row.publishStatus !== 'published'" link type="success" icon="Promotion" @click="handlePublishStatus(scope.row, 'published')">发布</el-button>
+            <el-button v-if="scope.row.publishStatus === 'published'" link type="warning" icon="Close" @click="handlePublishStatus(scope.row, 'offline')">下架</el-button>
             <el-button link type="danger" icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
@@ -79,6 +105,18 @@
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="900px" append-to-body>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
         <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="所属街道" prop="streetId">
+              <el-select v-model="form.streetId" placeholder="请选择街道" style="width: 100%">
+                <el-option
+                  v-for="street in streets"
+                  :key="street.id"
+                  :label="`${street.streetName}（${street.streetCode}）`"
+                  :value="street.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="编码" prop="code">
               <el-input v-model="form.code" placeholder="如 NY-INPLAZA" />
@@ -110,6 +148,15 @@
           <el-col :span="12">
             <el-form-item label="启用">
               <el-switch v-model="enabledSwitch" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="发布状态">
+              <el-select v-model="form.publishStatus" style="width: 100%">
+                <el-option label="草稿" value="draft" />
+                <el-option label="已发布" value="published" />
+                <el-option label="已下架" value="offline" />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -151,7 +198,22 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="全景ID">
-              <el-input v-model="form.panoramaId" placeholder="全景素材 ID，可不填" />
+              <el-input v-model="form.panoramaId" placeholder="全景记录 ID，可不填" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="点位标签">
+              <el-select v-model="form.tagIds" multiple clearable filterable placeholder="请选择标签" style="width: 100%">
+                <el-option
+                  v-for="tag in tagOptions"
+                  :key="tag.id"
+                  :label="tag.nameZh || tag.code"
+                  :value="tag.id"
+                >
+                  <span>{{ tag.nameZh || tag.code }}</span>
+                  <span class="ml-[8px] text-gray-400">{{ tag.code }}</span>
+                </el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -199,8 +261,12 @@
 </template>
 
 <script setup name="ContentPoi" lang="ts">
-import { addPoi, delPoi, getPoi, listPoi, updatePoi, updatePoiEnabled } from '@/api/content/poi';
+import { addPoi, delPoi, getPoi, listPoi, updatePoi, updatePoiEnabled, updatePoiPublishStatus } from '@/api/content/poi';
 import { PoiForm, PoiI18nItem, PoiQuery, PoiVO } from '@/api/content/poi/types';
+import { listManageableStreet } from '@/api/content/street';
+import { CmsStreetVO } from '@/api/content/street/types';
+import { listTags } from '@/api/content/tag';
+import { TagVO } from '@/api/content/tag/types';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -209,14 +275,18 @@ const total = ref(0);
 const ids = ref<Array<string | number>>([]);
 const multiple = ref(true);
 const poiList = ref<PoiVO[]>([]);
+const streets = ref<CmsStreetVO[]>([]);
+const tagOptions = ref<TagVO[]>([]);
 const formRef = ref<ElFormInstance>();
 const activeLocale = ref('zh-CN');
 
 const queryParams = reactive<PoiQuery>({
   pageNum: 1,
   pageSize: 10,
+  streetId: undefined,
   category: '',
   enabled: undefined,
+  publishStatus: '',
   keyword: ''
 });
 
@@ -233,6 +303,7 @@ const createI18nList = (): PoiI18nItem[] => [
 
 const initForm = (): PoiForm => ({
   id: undefined,
+  streetId: queryParams.streetId,
   code: '',
   category: 'nanyuan',
   countryCode: '',
@@ -250,6 +321,8 @@ const initForm = (): PoiForm => ({
   recommendTime: '',
   sortOrder: 0,
   enabled: 1,
+  publishStatus: 'draft',
+  tagIds: [],
   i18nList: createI18nList()
 });
 
@@ -262,6 +335,7 @@ const enabledSwitch = computed({
 });
 
 const rules: ElFormRules = {
+  streetId: [{ required: true, message: '请选择街道', trigger: 'change' }],
   code: [{ required: true, message: '请输入编码', trigger: 'blur' }],
   category: [{ required: true, message: '请选择分类', trigger: 'change' }],
   lat: [{ required: true, message: '请输入纬度', trigger: 'blur' }],
@@ -286,10 +360,12 @@ const getLocaleName = (row: PoiVO) => {
 
 const resetQuery = () => {
   queryParams.pageNum = 1;
+  queryParams.streetId = streets.value[0]?.id;
   queryParams.category = '';
   queryParams.enabled = undefined;
+  queryParams.publishStatus = '';
   queryParams.keyword = '';
-  getList();
+  handleStreetChange();
 };
 
 const resetForm = () => {
@@ -305,6 +381,7 @@ const handleSelectionChange = (selection: PoiVO[]) => {
 
 const handleAdd = () => {
   resetForm();
+  form.streetId = queryParams.streetId;
   dialog.visible = true;
   dialog.title = '新增点位';
 };
@@ -313,6 +390,7 @@ const handleUpdate = async (row: PoiVO) => {
   resetForm();
   const res = await getPoi(row.id);
   Object.assign(form, res.data);
+  form.tagIds = form.tagIds || [];
   if (!form.i18nList || form.i18nList.length === 0) {
     form.i18nList = createI18nList();
   }
@@ -334,6 +412,25 @@ const submitForm = () => {
   });
 };
 
+const getTagOptions = async () => {
+  const streetCode = streets.value.find((street) => street.id === queryParams.streetId)?.streetCode || 'nanyuan';
+  const res = await listTags(streetCode);
+  tagOptions.value = res.data || [];
+};
+
+const getStreets = async () => {
+  const res = await listManageableStreet();
+  streets.value = res.data || [];
+  if (!queryParams.streetId && streets.value.length) {
+    queryParams.streetId = streets.value[0].id;
+  }
+};
+
+const handleStreetChange = async () => {
+  await getTagOptions();
+  await getList();
+};
+
 const handleDelete = async (row?: PoiVO) => {
   const target = row?.id || ids.value;
   await proxy?.$modal.confirm(`确认删除点位 ${target} 吗？`);
@@ -348,7 +445,27 @@ const handleEnabledChange = async (row: PoiVO, value: boolean) => {
   getList();
 };
 
-onMounted(() => {
+const publishStatusLabel = (status?: string) => {
+  if (status === 'published') return '已发布';
+  if (status === 'offline') return '已下架';
+  return '草稿';
+};
+
+const publishStatusType = (status?: string) => {
+  if (status === 'published') return 'success';
+  if (status === 'offline') return 'info';
+  return 'warning';
+};
+
+const handlePublishStatus = async (row: PoiVO, publishStatus: string) => {
+  await updatePoiPublishStatus(row.id, publishStatus);
+  proxy?.$modal.msgSuccess(publishStatus === 'published' ? '已发布' : '已下架');
   getList();
+};
+
+onMounted(async () => {
+  await getStreets();
+  await getTagOptions();
+  await getList();
 });
 </script>

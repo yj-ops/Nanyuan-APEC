@@ -1,460 +1,363 @@
 <template>
   <div class="p-2 site-config-page">
-    <el-card shadow="hover" class="mb-[12px] helper-card">
-      <div class="helper-copy">
-        <h2>站点配置</h2>
-        <p>这里直接改公开前台会看到的标题、介绍、分享文案和主题开关。不需要理解代码字段，改完点保存即可。</p>
+    <el-card shadow="never" class="toolbar-card">
+      <div class="toolbar-left">
+        <el-select v-model="currentStreetId" class="street-select" placeholder="选择街道" @change="loadConfig">
+          <el-option
+            v-for="street in streets"
+            :key="street.id"
+            :label="`${street.streetName}（${street.streetCode}）`"
+            :value="street.id"
+          />
+        </el-select>
+        <el-tag :type="publishTagType" round>{{ publishText }}</el-tag>
       </div>
-      <el-button type="primary" icon="Refresh" :loading="loading" @click="getList">刷新配置</el-button>
+      <div class="toolbar-actions">
+        <el-button icon="Refresh" :loading="loading" @click="loadConfig">刷新</el-button>
+        <el-button type="primary" icon="DocumentChecked" :loading="saving" @click="saveDraft">保存草稿</el-button>
+        <el-button type="success" icon="Promotion" :loading="publishing" @click="publishConfig">发布</el-button>
+        <el-button type="warning" icon="CircleClose" :loading="publishing" @click="offlineConfig">下架</el-button>
+      </div>
     </el-card>
 
-    <el-row :gutter="12">
-      <el-col v-for="group in configGroups" :key="group.title" :xs="24" :lg="12">
-        <el-card shadow="hover" class="config-card">
-          <template #header>
-            <div class="card-head">
-              <div>
-                <strong>{{ group.title }}</strong>
-                <p>{{ group.desc }}</p>
-              </div>
-              <el-tag round>{{ group.tag }}</el-tag>
-            </div>
-          </template>
-
-          <el-form label-position="top">
-            <el-form-item v-for="item in group.items" :key="item.key" :label="item.label">
-              <el-switch
-                v-if="item.type === 'bool'"
-                v-model="draft[item.key]"
-                active-text="开启"
-                inactive-text="关闭"
-                active-value="true"
-                inactive-value="false"
-              />
-              <el-select v-else-if="item.type === 'select'" v-model="draft[item.key]" class="w-full">
-                <el-option v-for="option in item.options" :key="option.value" :label="option.label" :value="option.value" />
-              </el-select>
-              <el-input
-                v-else-if="item.type === 'textarea'"
-                v-model="draft[item.key]"
-                type="textarea"
-                :rows="4"
-                :placeholder="item.placeholder"
-              />
-              <el-input v-else v-model="draft[item.key]" :placeholder="item.placeholder" />
-              <div v-if="item.help" class="field-help">{{ item.help }}</div>
+    <el-form ref="formRef" v-loading="loading" :model="form" :rules="rules" label-position="top">
+      <el-row :gutter="12">
+        <el-col :xs="24" :lg="12">
+          <el-card shadow="never" class="config-card">
+            <template #header><strong>基础信息</strong></template>
+            <el-form-item label="站点中文名" prop="siteNameZh">
+              <el-input v-model="form.siteNameZh" placeholder="请输入站点中文名" />
             </el-form-item>
-          </el-form>
+            <el-form-item label="站点英文名" prop="siteNameEn">
+              <el-input v-model="form.siteNameEn" placeholder="请输入站点英文名" />
+            </el-form-item>
+            <el-form-item label="站点口号" prop="siteSlogan">
+              <el-input v-model="form.siteSlogan" placeholder="请输入站点口号" />
+            </el-form-item>
+            <el-form-item label="Logo 地址" prop="logoUrl">
+              <el-input v-model="form.logoUrl" placeholder="https:// 或 /upload/..." />
+            </el-form-item>
+            <el-form-item label="Favicon 地址" prop="faviconUrl">
+              <el-input v-model="form.faviconUrl" placeholder="https:// 或 /favicon.ico" />
+            </el-form-item>
+          </el-card>
+        </el-col>
 
-          <div class="card-actions">
-            <el-button type="primary" :loading="saving" @click="saveGroup(group)">保存这一组</el-button>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        <el-col :xs="24" :lg="12">
+          <el-card shadow="never" class="config-card">
+            <template #header><strong>首页内容</strong></template>
+            <el-form-item label="首页标题" prop="homeTitle">
+              <el-input v-model="form.homeTitle" placeholder="请输入首页标题" />
+            </el-form-item>
+            <el-form-item label="首页副标题" prop="homeSubtitle">
+              <el-input v-model="form.homeSubtitle" placeholder="请输入首页副标题" />
+            </el-form-item>
+            <el-form-item label="首页介绍" prop="homeIntro">
+              <el-input v-model="form.homeIntro" type="textarea" :rows="5" placeholder="请输入首页介绍" />
+            </el-form-item>
+          </el-card>
+        </el-col>
 
-    <el-card shadow="hover" class="advanced-card">
-      <template #header>
-        <div class="card-head">
-          <div>
-            <strong>高级配置</strong>
-            <p>给开发人员排查用，普通运营不用改这里。</p>
-          </div>
-          <el-button text type="primary" @click="advancedVisible = !advancedVisible">
-            {{ advancedVisible ? '收起' : '展开' }}
-          </el-button>
-        </div>
-      </template>
+        <el-col :xs="24" :lg="12">
+          <el-card shadow="never" class="config-card">
+            <template #header><strong>分享信息</strong></template>
+            <el-form-item label="分享标题" prop="shareTitle">
+              <el-input v-model="form.shareTitle" placeholder="请输入分享标题" />
+            </el-form-item>
+            <el-form-item label="分享描述" prop="shareDesc">
+              <el-input v-model="form.shareDesc" type="textarea" :rows="4" placeholder="请输入分享描述" />
+            </el-form-item>
+            <el-form-item label="分享图地址" prop="shareImage">
+              <el-input v-model="form.shareImage" placeholder="https:// 或 /upload/..." />
+            </el-form-item>
+          </el-card>
+        </el-col>
 
-      <el-table v-show="advancedVisible" v-loading="loading" border :data="configList">
-        <el-table-column label="说明" prop="remark" min-width="180" show-overflow-tooltip />
-        <el-table-column label="配置值" prop="cfgValue" min-width="260" show-overflow-tooltip />
-        <el-table-column label="配置键" prop="cfgKey" min-width="220" />
-        <el-table-column label="位置" prop="scope" width="120" />
-        <el-table-column label="操作" width="90" align="center">
-          <template #default="scope">
-            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)">编辑</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+        <el-col :xs="24" :lg="12">
+          <el-card shadow="never" class="config-card">
+            <template #header><strong>地图与主题</strong></template>
+            <el-form-item label="默认主题" prop="defaultTheme">
+              <el-select v-model="form.defaultTheme" class="w-full">
+                <el-option label="Liquid Light" value="liquid-light" />
+                <el-option label="Liquid Dark" value="liquid-dark" />
+                <el-option label="深色" value="dark" />
+                <el-option label="浅色" value="light" />
+              </el-select>
+            </el-form-item>
+            <el-row :gutter="10">
+              <el-col :span="8">
+                <el-form-item label="默认经度" prop="defaultLng">
+                  <el-input-number v-model="form.defaultLng" class="w-full" :precision="6" :step="0.0001" controls-position="right" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="默认纬度" prop="defaultLat">
+                  <el-input-number v-model="form.defaultLat" class="w-full" :precision="6" :step="0.0001" controls-position="right" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="缩放" prop="defaultZoom">
+                  <el-input-number v-model="form.defaultZoom" class="w-full" :precision="2" :min="1" :max="22" controls-position="right" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-form-item label="主题配置 JSON" prop="themeConfig">
+              <el-input v-model="form.themeConfig" type="textarea" :rows="4" placeholder='{"primaryColor":"#2BB6A6"}' />
+            </el-form-item>
+            <el-form-item label="前台开关">
+              <el-checkbox v-model="enableThemeSwitch">允许切换主题</el-checkbox>
+              <el-checkbox v-model="enableLanguageSwitch">允许切换语言</el-checkbox>
+            </el-form-item>
+          </el-card>
+        </el-col>
 
-    <el-dialog v-model="dialog.visible" title="编辑高级配置" width="680px" append-to-body>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
-        <el-form-item label="配置说明" prop="remark">
-          <el-input v-model="form.remark" placeholder="例如：首页中文标题" />
-        </el-form-item>
-        <el-form-item label="配置值" prop="cfgValue">
-          <el-input v-model="form.cfgValue" type="textarea" :rows="6" placeholder="请输入要展示的内容" />
-        </el-form-item>
-        <el-form-item label="配置键" prop="cfgKey">
-          <el-input v-model="form.cfgKey" disabled />
-        </el-form-item>
-        <el-form-item label="作用位置" prop="scope">
-          <el-input v-model="form.scope" disabled />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button type="primary" @click="submitForm">保存</el-button>
-        <el-button @click="dialog.visible = false">取消</el-button>
-      </template>
-    </el-dialog>
+        <el-col :xs="24">
+          <el-card shadow="never" class="config-card">
+            <template #header><strong>页脚与状态</strong></template>
+            <el-row :gutter="12">
+              <el-col :xs="24" :md="8">
+                <el-form-item label="页脚文字" prop="footerText">
+                  <el-input v-model="form.footerText" placeholder="请输入页脚文字" />
+                </el-form-item>
+              </el-col>
+              <el-col :xs="24" :md="8">
+                <el-form-item label="备案信息" prop="icpText">
+                  <el-input v-model="form.icpText" placeholder="请输入备案信息" />
+                </el-form-item>
+              </el-col>
+              <el-col :xs="24" :md="4">
+                <el-form-item label="站点状态" prop="status">
+                  <el-switch v-model="enabled" active-text="启用" inactive-text="停用" />
+                </el-form-item>
+              </el-col>
+              <el-col :xs="24" :md="4">
+                <el-form-item label="发布时间">
+                  <el-input :model-value="form.publishedTime || '-'" disabled />
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
+    </el-form>
   </div>
 </template>
 
 <script setup name="ContentConfig" lang="ts">
-import {
-  addContentConfig,
-  getContentConfig,
-  listContentConfig,
-  updateContentConfig
-} from '@/api/content/config';
-import { ContentConfigForm, ContentConfigVO } from '@/api/content/config/types';
-
-type FieldType = 'input' | 'textarea' | 'select' | 'bool';
-
-interface ConfigItem {
-  key: string;
-  label: string;
-  remark: string;
-  scope: string;
-  cfgType: string;
-  type: FieldType;
-  placeholder?: string;
-  help?: string;
-  options?: Array<{ label: string; value: string }>;
-  defaultValue: string;
-}
-
-interface ConfigGroup {
-  title: string;
-  desc: string;
-  tag: string;
-  items: ConfigItem[];
-}
+import { listManageableStreet } from '@/api/content/street';
+import { CmsStreetVO } from '@/api/content/street/types';
+import { getSiteConfig, offlineSiteConfig, publishSiteConfig, saveSiteConfigDraft } from '@/api/content/siteConfig';
+import { CmsSiteConfigForm, CmsSiteConfigVO } from '@/api/content/siteConfig/types';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
+const streets = ref<CmsStreetVO[]>([]);
+const currentStreetId = ref<string | number>();
 const loading = ref(false);
 const saving = ref(false);
-const advancedVisible = ref(false);
-const configList = ref<ContentConfigVO[]>([]);
-const draft = reactive<Record<string, string>>({});
+const publishing = ref(false);
 const formRef = ref<ElFormInstance>();
 
-const configGroups: ConfigGroup[] = [
-  {
-    title: '首页展示',
-    desc: '控制公开前台首页第一屏看到的标题和介绍。',
-    tag: '前台首页',
-    items: [
-      {
-        key: 'brand.title_zh',
-        label: '网站中文名称',
-        remark: '前台中文标题',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        defaultValue: '南园 APEC 国际风情数字花园'
-      },
-      {
-        key: 'brand.title_en',
-        label: '网站英文名称',
-        remark: '前台英文标题',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        defaultValue: 'Nanyuan APEC Digital Garden'
-      },
-      {
-        key: 'hero.title_zh',
-        label: '首页主标题',
-        remark: '首页中文主标题',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        defaultValue: '在南园，遇见亚太'
-      },
-      {
-        key: 'hero.subtitle_zh',
-        label: '首页介绍',
-        remark: '首页中文简介',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'textarea',
-        defaultValue: '从 iN 城市广场出发，串联南园街区与 APEC 21 个经济体的数字文化体验。'
-      }
-    ]
-  },
-  {
-    title: '中心位置与主题',
-    desc: '控制默认中心点、前台视觉风格和主题切换。',
-    tag: '显示控制',
-    items: [
-      {
-        key: 'project.center_zh',
-        label: '默认中心位置',
-        remark: '中心定位中文',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        help: '目前按你的要求默认使用 iN 城市广场。',
-        defaultValue: 'iN 城市广场'
-      },
-      {
-        key: 'ui.style',
-        label: '视觉风格名称',
-        remark: '前台视觉风格',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        defaultValue: 'Liquid Glass'
-      },
-      {
-        key: 'theme.default',
-        label: '默认主题',
-        remark: '默认主题',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'select',
-        options: [
-          { label: '深色', value: 'dark' },
-          { label: '浅色', value: 'light' }
-        ],
-        defaultValue: 'dark'
-      },
-      {
-        key: 'theme.lock',
-        label: '是否禁止游客切换主题',
-        remark: '是否锁定主题',
-        scope: 'frontend',
-        cfgType: 'bool',
-        type: 'bool',
-        defaultValue: 'false'
-      }
-    ]
-  },
-  {
-    title: '分享信息',
-    desc: '以后微信分享、二维码分享会优先读取这里。',
-    tag: '传播分享',
-    items: [
-      {
-        key: 'share.title_zh',
-        label: '分享标题',
-        remark: '分享中文标题',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        defaultValue: '南园 APEC 国际风情数字花园'
-      },
-      {
-        key: 'share.desc_zh',
-        label: '分享描述',
-        remark: '分享中文描述',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'textarea',
-        defaultValue: '从 iN 城市广场出发，在南园遇见亚太。'
-      },
-      {
-        key: 'share.cover_url',
-        label: '分享封面图地址',
-        remark: '分享封面图',
-        scope: 'frontend',
-        cfgType: 'string',
-        type: 'input',
-        placeholder: '后续接入素材库后可直接选择图片',
-        defaultValue: ''
-      }
-    ]
-  },
-  {
-    title: '大屏与提示',
-    desc: '控制现场大屏或入口页的滚动提示文字。',
-    tag: '大屏',
-    items: [
-      {
-        key: 'bigscreen.ticker',
-        label: '大屏滚动文字',
-        remark: '大屏滚动横幅',
-        scope: 'bigscreen',
-        cfgType: 'string',
-        type: 'textarea',
-        defaultValue: '欢迎来到南园 · 在南园遇见亚太 · APEC in Nanyuan'
-      }
-    ]
-  }
-];
-
-const dialog = reactive({
-  visible: false
+const initForm = (): CmsSiteConfigForm & Pick<CmsSiteConfigVO, 'publishStatus' | 'publishedTime' | 'streetCode' | 'streetName'> => ({
+  id: undefined,
+  streetId: '',
+  streetCode: '',
+  streetName: '',
+  siteNameZh: '',
+  siteNameEn: '',
+  siteSlogan: '',
+  homeTitle: '',
+  homeSubtitle: '',
+  homeIntro: '',
+  logoUrl: '',
+  faviconUrl: '',
+  shareTitle: '',
+  shareDesc: '',
+  shareImage: '',
+  defaultTheme: 'liquid-light',
+  themeConfig: '',
+  defaultLng: 114.062,
+  defaultLat: 22.5405,
+  defaultZoom: 14,
+  enableThemeSwitch: 1,
+  enableLanguageSwitch: 0,
+  footerText: '智慧街区数字导览平台',
+  icpText: '',
+  status: 1,
+  publishStatus: 'draft',
+  publishedTime: '',
+  remark: ''
 });
 
-const initForm: ContentConfigForm = {
-  id: undefined,
-  cfgKey: '',
-  cfgValue: '',
-  cfgType: 'string',
-  scope: 'frontend',
-  remark: ''
-};
-
-const form = reactive<ContentConfigForm>({ ...initForm });
+const form = reactive(initForm());
 
 const rules: ElFormRules = {
-  cfgValue: [{ required: true, message: '请输入配置内容', trigger: 'blur' }]
+  siteNameZh: [{ required: true, message: '请输入站点中文名', trigger: 'blur' }]
 };
 
-const flatItems = computed(() => configGroups.flatMap((group) => group.items));
-const configMap = computed(() => {
-  const map = new Map<string, ContentConfigVO>();
-  configList.value.forEach((item) => map.set(item.cfgKey, item));
-  return map;
+const enabled = computed({
+  get: () => form.status === 1,
+  set: (value: boolean) => {
+    form.status = value ? 1 : 0;
+  }
 });
 
-const getList = async () => {
+const enableThemeSwitch = computed({
+  get: () => form.enableThemeSwitch === 1,
+  set: (value: boolean) => {
+    form.enableThemeSwitch = value ? 1 : 0;
+  }
+});
+
+const enableLanguageSwitch = computed({
+  get: () => form.enableLanguageSwitch === 1,
+  set: (value: boolean) => {
+    form.enableLanguageSwitch = value ? 1 : 0;
+  }
+});
+
+const publishText = computed(() => {
+  const map: Record<string, string> = {
+    draft: '草稿',
+    published: '已发布',
+    offline: '已下架'
+  };
+  return map[form.publishStatus || 'draft'] || '草稿';
+});
+
+const publishTagType = computed(() => {
+  if (form.publishStatus === 'published') return 'success';
+  if (form.publishStatus === 'offline') return 'warning';
+  return 'info';
+});
+
+const loadStreets = async () => {
+  const res = await listManageableStreet();
+  streets.value = res.data || [];
+  if (!currentStreetId.value && streets.value.length) {
+    currentStreetId.value = streets.value[0].id;
+  }
+};
+
+const loadConfig = async () => {
+  if (!currentStreetId.value) return;
   loading.value = true;
   try {
-    const res = await listContentConfig({ pageNum: 1, pageSize: 200 });
-    configList.value = res.rows || [];
-    syncDraft();
+    const res = await getSiteConfig(currentStreetId.value);
+    Object.assign(form, initForm(), res.data);
   } finally {
     loading.value = false;
   }
 };
 
-const syncDraft = () => {
-  flatItems.value.forEach((item) => {
-    const value = configMap.value.get(item.key)?.cfgValue;
-    draft[item.key] = value ?? item.defaultValue;
-  });
-};
-
-const saveGroup = async (group: ConfigGroup) => {
-  saving.value = true;
+const validateThemeConfig = () => {
+  if (!form.themeConfig?.trim()) return true;
   try {
-    for (const item of group.items) {
-      await saveItem(item);
-    }
-    proxy?.$modal.msgSuccess('保存成功，前台刷新后生效');
-    await getList();
-  } finally {
-    saving.value = false;
+    JSON.parse(form.themeConfig);
+    return true;
+  } catch {
+    proxy?.$modal.msgError('主题配置 JSON 格式不正确');
+    return false;
   }
 };
 
-const saveItem = async (item: ConfigItem) => {
-  const existing = configMap.value.get(item.key);
-  const data: ContentConfigForm = {
-    id: existing?.id,
-    cfgKey: item.key,
-    cfgValue: draft[item.key] ?? '',
-    cfgType: item.cfgType,
-    scope: item.scope,
-    remark: item.remark
-  };
-  if (existing?.id) {
-    await updateContentConfig(data);
-  } else {
-    await addContentConfig(data);
-  }
-};
-
-const resetForm = () => {
-  Object.assign(form, initForm);
-  formRef.value?.clearValidate();
-};
-
-const handleUpdate = async (row: ContentConfigVO) => {
-  resetForm();
-  const res = await getContentConfig(row.id);
-  Object.assign(form, res.data);
-  dialog.visible = true;
-};
-
-const submitForm = () => {
+const saveDraft = () => {
   formRef.value?.validate(async (valid) => {
-    if (!valid) return;
-    await updateContentConfig(form);
-    proxy?.$modal.msgSuccess('保存成功');
-    dialog.visible = false;
-    getList();
+    if (!valid || !validateThemeConfig()) return;
+    saving.value = true;
+    try {
+      await saveSiteConfigDraft(form);
+      proxy?.$modal.msgSuccess('草稿已保存');
+      await loadConfig();
+    } finally {
+      saving.value = false;
+    }
   });
 };
 
-onMounted(() => {
-  getList();
+const publishConfig = async () => {
+  if (!currentStreetId.value) return;
+  await proxy?.$modal.confirm('发布后前台将读取当前配置，确定发布吗？');
+  publishing.value = true;
+  try {
+    await publishSiteConfig(currentStreetId.value);
+    proxy?.$modal.msgSuccess('发布成功');
+    await loadConfig();
+  } finally {
+    publishing.value = false;
+  }
+};
+
+const offlineConfig = async () => {
+  if (!currentStreetId.value) return;
+  await proxy?.$modal.confirm('下架后该街道公开站点配置将不可访问，确定下架吗？');
+  publishing.value = true;
+  try {
+    await offlineSiteConfig(currentStreetId.value);
+    proxy?.$modal.msgSuccess('已下架');
+    await loadConfig();
+  } finally {
+    publishing.value = false;
+  }
+};
+
+onMounted(async () => {
+  await loadStreets();
+  await loadConfig();
 });
 </script>
 
 <style scoped>
 .site-config-page {
-  padding-bottom: 28px;
+  padding-bottom: 24px;
 }
 
-.helper-card :deep(.el-card__body) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.helper-copy h2 {
-  margin: 0 0 6px;
-  font-size: 22px;
-  color: #13233d;
-}
-
-.helper-copy p,
-.card-head p,
-.field-help {
-  margin: 0;
-  color: #6c7a90;
-  line-height: 1.7;
-}
-
-.config-card {
+.toolbar-card {
   margin-bottom: 12px;
 }
 
-.config-card :deep(.el-card__body) {
-  min-height: 420px;
-}
-
-.card-head {
+.toolbar-card :deep(.el-card__body) {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.card-head strong {
-  display: block;
-  margin-bottom: 4px;
-  color: #13233d;
-  font-size: 17px;
-}
-
-.field-help {
-  margin-top: 6px;
-  font-size: 12px;
-}
-
-.card-actions {
+.toolbar-left,
+.toolbar-actions {
   display: flex;
-  justify-content: flex-end;
-  padding-top: 4px;
+  align-items: center;
+  gap: 10px;
 }
 
-.advanced-card {
-  margin-bottom: 24px;
+.street-select {
+  width: 300px;
+}
+
+.config-card {
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.config-card :deep(.el-card__header) {
+  padding: 12px 16px;
+}
+
+.config-card :deep(.el-card__body) {
+  padding: 16px;
 }
 
 @media (max-width: 768px) {
-  .helper-card :deep(.el-card__body) {
-    align-items: flex-start;
+  .toolbar-card :deep(.el-card__body),
+  .toolbar-left,
+  .toolbar-actions {
+    align-items: stretch;
     flex-direction: column;
+  }
+
+  .street-select,
+  .toolbar-actions .el-button {
+    width: 100%;
   }
 }
 </style>

@@ -20,6 +20,7 @@ public class PoiVo implements Serializable {
     private Long id;
     private String code;
     private String category;
+    private Long streetId;
     private String countryCode;
     private BigDecimal lat;
     private BigDecimal lng;
@@ -28,6 +29,11 @@ public class PoiVo implements Serializable {
     private String recommendTime;
     private Integer sortOrder;
     private Integer enabled;
+    private String publishStatus;
+    private MediaRef cover;
+    private MediaRef video;
+    private MediaRef glb;
+    private MediaRef panorama;
 
     /** 三语字段，key = locale (zh-CN / en-US / local) */
     private Map<String, I18nField> i18n;
@@ -42,6 +48,7 @@ public class PoiVo implements Serializable {
         private String subtitle;
         private String keyword;
         private String descPlain;
+        private String descRich;
     }
 
     @Data
@@ -51,5 +58,19 @@ public class PoiVo implements Serializable {
         private String code;
         private String name;
         private String color;
+    }
+
+    @Data
+    public static class MediaRef implements Serializable {
+        @Serial
+        private static final long serialVersionUID = 1L;
+        private Long id;
+        private String type;
+        private String title;
+        private String url;
+        private String coverUrl;
+        private Integer durationMs;
+        private Integer width;
+        private Integer height;
     }
 }

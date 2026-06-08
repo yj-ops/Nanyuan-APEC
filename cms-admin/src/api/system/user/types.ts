@@ -65,8 +65,8 @@ export interface UserForm {
   sex?: string;
   status: string;
   remark?: string;
-  postIds: string[];
-  roleIds: string[];
+  postIds: string[] | null;
+  roleIds: string[] | null;
 }
 
 export interface UserInfoVO {

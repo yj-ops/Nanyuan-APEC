@@ -52,51 +52,6 @@ export const constantRoutes: RouteRecordRaw[] = [
     ]
   },
   {
-    path: '/content',
-    component: Layout,
-    redirect: '/content/config',
-    name: 'Content',
-    meta: { title: '内容管理', icon: 'content' },
-    children: [
-      {
-        path: 'config',
-        component: () => import('@/views/content/config/index.vue'),
-        name: 'ContentConfig',
-        meta: { title: '站点配置', icon: 'edit' }
-      },
-      {
-        path: 'poi',
-        component: () => import('@/views/content/poi/index.vue'),
-        name: 'ContentPoi',
-        meta: { title: '点位管理', icon: 'poi' }
-      },
-      {
-        path: 'route',
-        component: () => import('@/views/content/route/index.vue'),
-        name: 'ContentRoute',
-        meta: { title: '路线管理', icon: 'guide' }
-      },
-      {
-        path: 'media',
-        component: () => import('@/views/content/media/index.vue'),
-        name: 'ContentMedia',
-        meta: { title: '素材与视频', icon: 'media' }
-      },
-      {
-        path: 'activity',
-        component: () => import('@/views/content/activity/index.vue'),
-        name: 'ContentActivity',
-        meta: { title: '活动横幅', icon: 'date' }
-      },
-      {
-        path: 'stat',
-        component: () => import('@/views/content/stat/index.vue'),
-        name: 'ContentStat',
-        meta: { title: '数据看板', icon: 'chart' }
-      }
-    ]
-  },
-  {
     path: '/user',
     component: Layout,
     hidden: true,

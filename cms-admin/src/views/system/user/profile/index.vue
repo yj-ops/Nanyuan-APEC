@@ -26,14 +26,6 @@
                 <div class="pull-right">{{ state.user.email }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="tree" />所属部门
-                <div v-if="state.user.deptName" class="pull-right">{{ state.user.deptName }} / {{ state.postGroup }}</div>
-              </li>
-              <li class="list-group-item">
-                <svg-icon icon-class="peoples" />所属角色
-                <div class="pull-right">{{ state.roleGroup }}</div>
-              </li>
-              <li class="list-group-item">
                 <svg-icon icon-class="date" />创建日期
                 <div class="pull-right">{{ state.user.createTime }}</div>
               </li>
@@ -82,15 +74,11 @@ import { UserVO } from '@/api/system/user/types';
 const activeTab = ref('userinfo');
 interface State {
   user: Partial<UserVO>;
-  roleGroup: string;
-  postGroup: string;
   auths: any;
   devices: any;
 }
 const state = ref<State>({
   user: {},
-  roleGroup: '',
-  postGroup: '',
   auths: [],
   devices: []
 });
@@ -101,8 +89,6 @@ const getUser = async () => {
   const res = await getUserProfile();
   state.value.user = res.data.user;
   userForm.value = { ...res.data.user };
-  state.value.roleGroup = res.data.roleGroup;
-  state.value.postGroup = res.data.postGroup;
 };
 
 const getAuths = async () => {

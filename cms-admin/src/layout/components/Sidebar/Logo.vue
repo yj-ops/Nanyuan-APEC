@@ -23,7 +23,7 @@ defineProps({
   }
 });
 
-const title = '南园APEC后台管理';
+const title = '智慧街区数字导览平台';
 </script>
 
 <style lang="scss" scoped>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智慧街区数字导览平台 · demo1</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <div>
+            <strong id="siteName">智慧街区数字导览平台</strong>
+            <span id="siteSlogan">街道数字导览</span>
+          </div>
+        </div>
+        <div class="street-control">
+          <label for="streetCode">街道编码</label>
+          <input id="streetCode" type="text" autocomplete="off" />
+          <button id="reloadBtn" type="button">刷新</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="overview">
+          <div class="intro">
+            <p id="streetName" class="eyebrow">demo1</p>
+            <h1 id="homeTitle">其他街道数字导览</h1>
+            <p id="homeIntro">正在读取街道发布内容。</p>
+          </div>
+          <div class="metrics">
+            <div>
+              <span id="poiCount">0</span>
+              <small>点位</small>
+            </div>
+            <div>
+              <span id="tagCount">0</span>
+              <small>标签</small>
+            </div>
+            <div>
+              <span id="routeCount">0</span>
+              <small>路线</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel panel-poi">
+            <div class="panel-head">
+              <h2>点位</h2>
+              <select id="categoryFilter" aria-label="点位分类">
+                <option value="">全部</option>
+                <option value="nanyuan">街区点位</option>
+                <option value="apec">APEC 点位</option>
+              </select>
+            </div>
+            <div id="poiList" class="poi-list"></div>
+          </div>
+
+          <aside class="side">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>标签</h2>
+              </div>
+              <div id="tagList" class="tag-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>路线</h2>
+              </div>
+              <div id="routeList" class="route-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>活动</h2>
+              </div>
+              <div id="activityList" class="activity-list"></div>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <div id="toast" class="toast" hidden></div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

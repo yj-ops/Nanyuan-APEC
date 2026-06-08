@@ -12,6 +12,7 @@ export interface PoiVO extends BaseEntity {
   id: number | string;
   code: string;
   category: string;
+  streetId?: number | string;
   countryCode?: string;
   lat: number;
   lng: number;
@@ -27,6 +28,8 @@ export interface PoiVO extends BaseEntity {
   recommendTime?: string;
   sortOrder?: number;
   enabled?: number;
+  publishStatus?: 'draft' | 'published' | 'offline' | string;
+  tagIds?: Array<number | string>;
   i18nList: PoiI18nItem[];
 }
 
@@ -34,6 +37,7 @@ export interface PoiForm {
   id?: number | string;
   code: string;
   category: string;
+  streetId?: number | string;
   countryCode?: string;
   lat: number | undefined;
   lng: number | undefined;
@@ -49,11 +53,15 @@ export interface PoiForm {
   recommendTime?: string;
   sortOrder?: number;
   enabled?: number;
+  publishStatus?: 'draft' | 'published' | 'offline' | string;
+  tagIds?: Array<number | string>;
   i18nList: PoiI18nItem[];
 }
 
 export interface PoiQuery extends PageQuery {
+  streetId?: number | string;
   category?: string;
   enabled?: number;
+  publishStatus?: string;
   keyword?: string;
 }

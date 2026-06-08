@@ -33,6 +33,9 @@ public class Poi extends TenantEntity {
     /** 分类：apec / nanyuan */
     private String category;
 
+    /** 街道ID，多街道模式使用 */
+    private Long streetId;
+
     /** APEC 经济体 ISO 代码（仅 category=apec） */
     private String countryCode;
 
@@ -55,6 +58,8 @@ public class Poi extends TenantEntity {
     private Integer sortOrder;
 
     private Integer enabled;
+
+    private String publishStatus;
 
     @TableLogic
     private Integer delFlag;

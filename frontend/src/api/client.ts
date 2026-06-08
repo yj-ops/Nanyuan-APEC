@@ -6,6 +6,45 @@ const client = axios.create({
   headers: { 'Content-Type': 'application/json' }
 });
 
+const DEFAULT_STREET_CODE = 'nanyuan';
+const ROOT_APP_ROUTES = new Set(['welcome', 'garden', 'nanyuan', 'poi']);
+
+function normalizeStreetCode(value?: string | null) {
+  return (value || '').trim().replace(/^\/+|\/+$/g, '');
+}
+
+export function getCurrentStreetCode() {
+  if (typeof window === 'undefined') {
+    return DEFAULT_STREET_CODE;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const queryStreet = normalizeStreetCode(params.get('street'));
+  if (queryStreet) {
+    return queryStreet;
+  }
+  const firstPath = normalizeStreetCode(window.location.pathname.split('/').filter(Boolean)[0]);
+  return firstPath && !ROOT_APP_ROUTES.has(firstPath) ? firstPath : DEFAULT_STREET_CODE;
+}
+
+export function getStreetPrefix(streetCode = getCurrentStreetCode()) {
+  const normalized = normalizeStreetCode(streetCode);
+  return normalized && normalized !== DEFAULT_STREET_CODE ? `/${encodeURIComponent(normalized)}` : '';
+}
+
+export function withStreetPath(path: string, streetCode = getCurrentStreetCode()) {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const prefix = getStreetPrefix(streetCode);
+  return normalizedPath === '/' ? (prefix || '/') : `${prefix}${normalizedPath}`;
+}
+
+client.interceptors.request.use((config) => {
+  config.headers = config.headers || {};
+  if (!config.headers['X-Street-Code']) {
+    config.headers['X-Street-Code'] = getCurrentStreetCode();
+  }
+  return config;
+});
+
 client.interceptors.response.use(
   (res) => {
     const data = res.data;

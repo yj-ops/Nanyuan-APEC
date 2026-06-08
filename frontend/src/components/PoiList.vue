@@ -1,7 +1,7 @@
 <template>
   <div class="list-page">
-    <div class="page-header">
-      <div>
+    <div class="page-header glass-card">
+      <div class="copy">
         <h2>{{ title }}</h2>
         <p class="sub">{{ subtitle }}</p>
       </div>
@@ -10,18 +10,22 @@
       </div>
     </div>
 
-    <div v-if="loading" class="state">{{ tr('加载中…', 'Loading…') }}</div>
-    <div v-else-if="error" class="state state-error">
+    <div v-if="loading" class="state glass-card">{{ tr('加载中…', 'Loading…') }}</div>
+
+    <div v-else-if="error" class="state state-error glass-card">
       {{ error }}
-      <button class="btn-retry" @click="load">↻ {{ tr('重试', 'Retry') }}</button>
+      <button class="btn-retry" @click="load">{{ tr('重试', 'Retry') }}</button>
     </div>
-    <div v-else-if="pois.length === 0" class="state">
+
+    <div v-else-if="pois.length === 0" class="state glass-card">
       {{ tr('暂无数据。请确认后端已启动并导入 SQL。', 'No data yet. Please start backend and import SQL.') }}
     </div>
+
     <div v-else class="poi-grid">
       <router-link
-        v-for="p in pois" :key="p.id"
-        :to="`/poi/${p.id}`"
+        v-for="p in pois"
+        :key="p.id"
+        :to="poiPath(p.id)"
         class="poi-card glass-card"
         :style="{ '--accent': p.themeColor || '#F7B500' }"
       >
@@ -32,11 +36,13 @@
             <div v-if="displayKeyword(p)" class="kw">{{ displayKeyword(p) }}</div>
           </div>
         </div>
+
         <div v-if="displayDesc(p)" class="poi-desc">{{ displayDesc(p) }}</div>
+
         <div class="poi-meta">
           <span class="chip">{{ categoryLabel(p.category) }}</span>
           <span v-if="p.countryCode" class="chip">{{ p.countryCode }}</span>
-          <span v-if="p.recommendTime" class="time">⏱ {{ p.recommendTime }}</span>
+          <span v-if="p.recommendTime" class="time">{{ p.recommendTime }}</span>
         </div>
       </router-link>
     </div>
@@ -48,42 +54,58 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useLocaleStore } from '@/stores/locale';
 import { listPoi, type PoiVo } from '@/api/poi';
+import { withStreetPath } from '@/api/client';
 
 const props = defineProps<{ category: 'apec' | 'nanyuan' }>();
 
 const route = useRoute();
 const localeStore = useLocaleStore();
 const locale = computed(() => localeStore.locale);
-function tr(zh: string, en: string) { return locale.value === 'zh-CN' ? zh : en; }
+
+function tr(zh: string, en: string) {
+  return locale.value === 'zh-CN' ? zh : en;
+}
 
 const pois = ref<PoiVo[]>([]);
 const loading = ref(false);
 const error = ref('');
 
-const title = computed(() => props.category === 'apec'
-  ? tr('国际风情志 · VR 数字文化图谱', 'World Vista · VR Cultural Atlas')
-  : tr('南园生活锦囊', 'Nanyuan Life Guide'));
+const title = computed(() => (
+  props.category === 'apec'
+    ? tr('国际风情街 · VR 数字文化图谱', 'World Vista · VR Cultural Atlas')
+    : tr('南园生活指南', 'Nanyuan Life Guide')
+));
 
-const subtitle = computed(() => props.category === 'apec'
-  ? tr('精选 APEC 21 个合作经济体的文旅场景，可视化还原与沉浸式体验。', '21 APEC economies — visualised and immersive.')
-  : tr('南园街道 20 个商业、文旅与特色文化场景。', '20 commercial, cultural, and heritage scenes in Nanyuan.'));
+const subtitle = computed(() => (
+  props.category === 'apec'
+    ? tr('精选 APEC 21 个经济体的文化与旅行线索，以更轻盈的液态玻璃界面展开。', 'An airy liquid-glass atlas for all 21 APEC economies.')
+    : tr('围绕 iN 城市广场与南园街区的商业、文化与在地体验信息。', 'Commercial, cultural, and neighborhood scenes around iN City Plaza and Nanyuan.')
+));
 
 function displayName(p: PoiVo): string {
   return p.i18n?.[locale.value]?.name || p.i18n?.['zh-CN']?.name || p.code;
 }
+
 function displayKeyword(p: PoiVo): string {
   return p.i18n?.[locale.value]?.keyword || p.i18n?.['zh-CN']?.keyword || '';
 }
+
 function displayDesc(p: PoiVo): string {
   return p.i18n?.[locale.value]?.descPlain || p.i18n?.['zh-CN']?.descPlain || '';
 }
-function categoryLabel(c: string) {
-  return c === 'apec' ? 'APEC' : (c === 'nanyuan' ? tr('南园', 'Nanyuan') : c);
+
+function categoryLabel(category: string) {
+  return category === 'apec' ? 'APEC' : (category === 'nanyuan' ? tr('南园', 'Nanyuan') : category);
+}
+
+function poiPath(id: string | number) {
+  return withStreetPath(`/poi/${id}`);
 }
 
 async function load() {
   loading.value = true;
   error.value = '';
+
   try {
     const r = await listPoi(props.category);
     pois.value = r.data || [];
@@ -98,54 +120,76 @@ async function load() {
 }
 
 watch(() => props.category, load);
-watch(() => route.fullPath, () => load());
+watch(() => route.fullPath, load);
 onMounted(load);
 </script>
 
 <style scoped>
-.list-page { display: flex; flex-direction: column; gap: 24px; }
+.list-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
 
 .page-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
-.page-header h2 {
-  font-size: 28px;
-  font-weight: 700;
-  background: var(--grad-gold);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 6px;
+
+.copy {
+  max-width: 760px;
 }
-.sub { color: var(--text-secondary); font-size: 14px; }
+
+.page-header h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.sub {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
 .count-badge {
-  padding: 6px 14px;
+  min-height: 42px;
+  padding: 0 16px;
   border-radius: 999px;
-  background: rgba(43, 182, 166, 0.15);
-  color: var(--apec-teal);
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-primary);
   font-size: 13px;
-  border: 1px solid rgba(43, 182, 166, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .state {
-  padding: 60px 20px;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   text-align: center;
   color: var(--text-secondary);
-  border: 1px dashed var(--divider);
-  border-radius: 16px;
 }
-.state-error { color: var(--danger); border-color: var(--danger); }
+
+.state-error {
+  color: var(--danger);
+}
+
 .btn-retry {
-  margin-left: 10px;
-  padding: 4px 12px;
-  border: 1px solid var(--apec-gold);
-  color: var(--apec-gold);
+  min-height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
-  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
 }
 
 .poi-grid {
@@ -157,44 +201,66 @@ onMounted(load);
 .poi-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px 20px;
+  gap: 14px;
+  min-height: 220px;
+  padding: 20px;
   position: relative;
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  transition: transform .25s, box-shadow .25s;
 }
+
 .poi-card::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 72px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, transparent), transparent 72%);
+  opacity: 0.9;
 }
 
-.poi-head { display: flex; align-items: flex-start; gap: 12px; }
-.emoji { font-size: 32px; line-height: 1; }
-.poi-title { flex: 1; min-width: 0; }
+.poi-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.emoji {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.poi-title {
+  flex: 1;
+  min-width: 0;
+}
+
 .name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .kw {
   font-size: 12px;
   color: var(--accent, var(--apec-gold));
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .poi-desc {
+  position: relative;
+  z-index: 1;
   font-size: 13px;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.7;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -204,14 +270,27 @@ onMounted(load);
 .poi-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 12px;
   flex-wrap: wrap;
   margin-top: auto;
+  position: relative;
+  z-index: 1;
 }
+
 .time {
   margin-left: auto;
   color: var(--text-hint);
   font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    align-items: flex-start;
+  }
+
+  .poi-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

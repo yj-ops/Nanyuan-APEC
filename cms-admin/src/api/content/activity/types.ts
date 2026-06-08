@@ -1,5 +1,6 @@
 export interface ActivityVO extends BaseEntity {
   id: number | string;
+  streetId?: number | string;
   titleZh: string;
   titleEn?: string;
   type: string;
@@ -17,6 +18,7 @@ export interface ActivityVO extends BaseEntity {
 
 export interface ActivityForm {
   id?: number | string;
+  streetId?: number | string;
   titleZh: string;
   titleEn?: string;
   type: string;
@@ -30,6 +32,7 @@ export interface ActivityForm {
 }
 
 export interface ActivityQuery extends PageQuery {
+  streetId?: number | string;
   type?: string;
   status?: string;
   keyword?: string;

@@ -18,9 +18,13 @@ export const useThemeStore = defineStore('theme', () => {
     localStorage.setItem('apec.theme', v);
   });
 
-  function toggle() {
-    theme.value = theme.value === 'dark' ? 'light' : 'dark';
+  function setTheme(mode: ThemeMode) {
+    theme.value = mode;
   }
 
-  return { theme, toggle };
+  function toggle() {
+    setTheme(theme.value === 'dark' ? 'light' : 'dark');
+  }
+
+  return { theme, setTheme, toggle };
 });

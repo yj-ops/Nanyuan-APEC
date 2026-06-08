@@ -1,70 +1,98 @@
-/* Design Tokens · Liquid Glass · 双主题 */
+/* Design Tokens - Apple-inspired Liquid Glass */
 :root[data-theme="dark"] {
-  --bg-base: #0a1628;
-  --bg-surface: #142438;
-  --text-primary: #EAF2FF;
-  --text-secondary: #8BA3C7;
-  --text-hint: #4F6685;
-  --divider: rgba(139, 163, 199, 0.18);
+  --bg-base: #050816;
+  --bg-surface: #111b2e;
+  --bg-elevated: rgba(18, 29, 48, 0.58);
+  --bg-shell: rgba(10, 16, 29, 0.72);
+  --text-primary: #f4f7ff;
+  --text-secondary: rgba(218, 228, 246, 0.76);
+  --text-hint: rgba(180, 194, 220, 0.55);
+  --divider: rgba(228, 236, 255, 0.12);
 
-  /* Liquid Glass: 半透明 + 双层渐变 + 高光 */
   --glass-bg: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.10) 0%,
-    rgba(255, 255, 255, 0.04) 50%,
-    rgba(255, 255, 255, 0.08) 100%
+    145deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.06) 34%,
+    rgba(164, 196, 255, 0.1) 100%
   );
-  --glass-bg-fallback: rgba(20, 36, 56, 0.45);
-  --glass-border-color: rgba(255, 255, 255, 0.18);
-  --glass-highlight: rgba(255, 255, 255, 0.35);
+  --glass-bg-fallback: rgba(16, 24, 40, 0.5);
+  --glass-bg-soft: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 60%,
+    rgba(143, 185, 255, 0.08) 100%
+  );
+  --glass-border-color: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.26);
+  --glass-highlight: rgba(255, 255, 255, 0.48);
+  --glass-shadow:
+    0 22px 60px rgba(4, 10, 23, 0.5),
+    0 8px 22px rgba(4, 10, 23, 0.26);
   --shadow-elev:
-    0 8px 32px rgba(10, 22, 40, 0.4),
+    var(--glass-shadow),
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  --page-glow-1: rgba(83, 141, 255, 0.22);
+  --page-glow-2: rgba(68, 225, 203, 0.16);
+  --page-glow-3: rgba(255, 255, 255, 0.08);
 }
 
 :root[data-theme="light"] {
-  --bg-base: #F4F7FB;
-  --bg-surface: #FFFFFF;
-  --text-primary: #0A1628;
-  --text-secondary: #5A6B82;
-  --text-hint: #94A3B8;
-  --divider: rgba(10, 22, 40, 0.08);
+  --bg-base: #eef3fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: rgba(255, 255, 255, 0.64);
+  --bg-shell: rgba(255, 255, 255, 0.72);
+  --text-primary: #0c1730;
+  --text-secondary: rgba(22, 39, 71, 0.7);
+  --text-hint: rgba(55, 78, 114, 0.5);
+  --divider: rgba(12, 23, 48, 0.08);
 
   --glass-bg: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.65) 0%,
-    rgba(255, 255, 255, 0.40) 50%,
-    rgba(255, 255, 255, 0.55) 100%
+    145deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.46) 40%,
+    rgba(201, 225, 255, 0.62) 100%
   );
-  --glass-bg-fallback: rgba(255, 255, 255, 0.65);
-  --glass-border-color: rgba(255, 255, 255, 0.55);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-bg-fallback: rgba(255, 255, 255, 0.74);
+  --glass-bg-soft: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.58) 62%,
+    rgba(220, 236, 255, 0.72) 100%
+  );
+  --glass-border-color: rgba(255, 255, 255, 0.72);
+  --glass-border-strong: rgba(255, 255, 255, 0.92);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-shadow:
+    0 24px 60px rgba(66, 109, 162, 0.14),
+    0 10px 24px rgba(66, 109, 162, 0.08);
   --shadow-elev:
-    0 8px 32px rgba(30, 90, 142, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(10, 22, 40, 0.08);
+    var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(92, 121, 160, 0.08);
+  --page-glow-1: rgba(126, 177, 255, 0.24);
+  --page-glow-2: rgba(108, 226, 210, 0.18);
+  --page-glow-3: rgba(255, 255, 255, 0.6);
 }
 
-/* 强调色不随主题变化 */
 :root {
   --apec-deep: #0a1628;
   --apec-deep-2: #142438;
-  --apec-gold: #F7B500;
-  --apec-gold-soft: #FFD76B;
-  --apec-teal: #2BB6A6;
-  --apec-teal-soft: #4DD8C8;
-  --success: #3DDC97;
-  --warning: #F7B500;
-  --danger: #FF6B9D;
+  --apec-gold: #f7b500;
+  --apec-gold-soft: #ffd76b;
+  --apec-teal: #2bb6a6;
+  --apec-teal-soft: #4dd8c8;
+  --success: #3ddc97;
+  --warning: #f7b500;
+  --danger: #ff6b9d;
 
-  --grad-night: linear-gradient(180deg, #0a1628 0%, #142438 100%);
-  --grad-gold: linear-gradient(135deg, #F7B500 0%, #FFD76B 50%, #F7B500 100%);
-  --grad-apec: linear-gradient(135deg, #2BB6A6 0%, #1E5A8E 50%, #0a1628 100%);
+  --grad-night: linear-gradient(180deg, #08101f 0%, #14243a 100%);
+  --grad-gold: linear-gradient(135deg, #f8c12f 0%, #ffe08b 48%, #f4b100 100%);
+  --grad-apec: linear-gradient(135deg, #4ad2ca 0%, #2b73b8 52%, #0a1628 100%);
 
-  /* Liquid Glass: 更强的模糊和饱和度，模拟 macOS / iOS 26 的玻璃质感 */
-  --glass-blur: saturate(200%) blur(28px);
-  --glass-blur-strong: saturate(220%) blur(40px);
-  --radius-card: 18px;
+  --glass-blur: saturate(180%) blur(22px);
+  --glass-blur-strong: saturate(200%) blur(32px);
+  --radius-card: 24px;
+  --radius-card-lg: 32px;
   --radius-chip: 999px;
 }

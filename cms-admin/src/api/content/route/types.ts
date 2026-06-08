@@ -16,6 +16,7 @@ export interface RouteStopItem {
 
 export interface RouteVO extends BaseEntity {
   id: number | string;
+  streetId?: number | string;
   code: string;
   nameZh: string;
   nameEn?: string;
@@ -23,12 +24,14 @@ export interface RouteVO extends BaseEntity {
   descZh?: string;
   descEn?: string;
   enabled?: number;
+  publishStatus?: 'draft' | 'published' | 'offline' | string;
   sortOrder?: number;
   stops?: RouteStopItem[];
 }
 
 export interface RouteForm {
   id?: number | string;
+  streetId?: number | string;
   code: string;
   nameZh: string;
   nameEn?: string;
@@ -36,11 +39,14 @@ export interface RouteForm {
   descZh?: string;
   descEn?: string;
   enabled?: number;
+  publishStatus?: 'draft' | 'published' | 'offline' | string;
   sortOrder?: number;
   stops?: RouteStopItem[];
 }
 
 export interface RouteQuery extends PageQuery {
+  streetId?: number | string;
   enabled?: number;
+  publishStatus?: string;
   keyword?: string;
 }

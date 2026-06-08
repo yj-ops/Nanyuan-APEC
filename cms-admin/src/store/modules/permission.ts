@@ -47,10 +47,10 @@ export const usePermissionStore = defineStore('permission', () => {
   };
   const generateRoutes = async (): Promise<RouteRecordRaw[]> => {
     const res = await getRouters();
-    const { data } = res;
-    const sdata = JSON.parse(JSON.stringify(data));
-    const rdata = JSON.parse(JSON.stringify(data));
-    const defaultData = JSON.parse(JSON.stringify(data));
+    const remoteRoutes = JSON.parse(JSON.stringify(res.data));
+    const sdata = JSON.parse(JSON.stringify(remoteRoutes));
+    const rdata = JSON.parse(JSON.stringify(remoteRoutes));
+    const defaultData = JSON.parse(JSON.stringify(remoteRoutes));
     const sidebarRoutes = filterAsyncRouter(sdata);
     const rewriteRoutes = filterAsyncRouter(rdata, undefined, true);
     const defaultRoutes = filterAsyncRouter(defaultData);
@@ -109,6 +109,7 @@ export const usePermissionStore = defineStore('permission', () => {
     });
     return children;
   };
+
   return {
     routes,
     topbarRouters,

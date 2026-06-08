@@ -41,6 +41,38 @@ export function updatePoiEnabled(id: string | number, enabled: number) {
   });
 }
 
+export function updatePoiPublishStatus(id: string | number, publishStatus: string) {
+  return request({
+    url: '/content/poi/' + id + '/publish-status',
+    method: 'put',
+    data: { publishStatus }
+  });
+}
+
+export function updatePoiSort(id: string | number, sortOrder: number) {
+  return request({
+    url: '/content/poi/' + id + '/sort',
+    method: 'put',
+    data: { sortOrder }
+  });
+}
+
+export function updatePoiMedia(id: string | number, field: 'cover' | 'video' | 'glb' | 'panorama', refId?: string | number) {
+  return request({
+    url: `/content/poi/${id}/media/${field}`,
+    method: 'put',
+    data: { refId: refId ? Number(refId) : null }
+  });
+}
+
+export function updatePoiTags(id: string | number, tagIds: Array<string | number>) {
+  return request({
+    url: '/content/poi/' + id + '/tags',
+    method: 'put',
+    data: { tagIds: tagIds.map((item) => Number(item)) }
+  });
+}
+
 export function delPoi(id: string | number | Array<string | number>) {
   return request({
     url: '/content/poi/' + id,

@@ -5,6 +5,18 @@ export interface I18nField {
   subtitle?: string;
   keyword?: string;
   descPlain?: string;
+  descRich?: string;
+}
+
+export interface MediaRef {
+  id: number;
+  type?: string;
+  title?: string;
+  url?: string;
+  coverUrl?: string;
+  durationMs?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface PoiVo {
@@ -21,6 +33,10 @@ export interface PoiVo {
   enabled: number;
   i18n: Record<string, I18nField>;
   tags: Array<{ code: string; name: string; color?: string }>;
+  cover?: MediaRef;
+  video?: MediaRef;
+  glb?: MediaRef;
+  panorama?: MediaRef;
 }
 
 export interface ApiResp<T> {
@@ -29,12 +45,20 @@ export interface ApiResp<T> {
   data: T;
 }
 
-export function listPoi(category?: 'apec' | 'nanyuan'): Promise<ApiResp<PoiVo[]>> {
-  return client.get('/public/poi', { params: { category } }) as unknown as Promise<ApiResp<PoiVo[]>>;
+export function listPoi(category?: 'apec' | 'nanyuan', params?: { tag?: string; q?: string }): Promise<ApiResp<PoiVo[]>> {
+  return client.get('/public/poi', { params: { category, ...params } }) as unknown as Promise<ApiResp<PoiVo[]>>;
+}
+
+export function searchPoi(q: string): Promise<ApiResp<PoiVo[]>> {
+  return client.get('/public/poi/search', { params: { q } }) as unknown as Promise<ApiResp<PoiVo[]>>;
 }
 
 export function getPoi(id: number): Promise<ApiResp<PoiVo>> {
   return client.get(`/public/poi/${id}`) as unknown as Promise<ApiResp<PoiVo>>;
+}
+
+export function getPoiQrcodeUrl(id: number, size = 512): string {
+  return `/api/public/poi/${id}/qrcode.png?size=${size}`;
 }
 
 export function ping(): Promise<ApiResp<string>> {

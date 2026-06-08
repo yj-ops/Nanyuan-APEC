@@ -46,3 +46,19 @@ export function getMediaPlayUrl(id: string | number): AxiosPromise<{ url: string
     method: 'get'
   });
 }
+
+export function bindMediaPois(id: string | number, data: { usageType: string; poiIds: Array<string | number> }) {
+  return request({
+    url: '/content/media/' + id + '/pois',
+    method: 'put',
+    data
+  });
+}
+
+export function getMediaPoiIds(id: string | number, usageType?: string): AxiosPromise<{ poiIds: Array<string | number> }> {
+  return request({
+    url: '/content/media/' + id + '/pois',
+    method: 'get',
+    params: { usageType }
+  });
+}

@@ -1,5 +1,6 @@
 export interface MediaVO extends BaseEntity {
   id: number | string;
+  streetId?: number | string;
   type: string;
   title?: string;
   ossKey: string;
@@ -18,6 +19,7 @@ export interface MediaVO extends BaseEntity {
 
 export interface MediaForm {
   id?: number | string;
+  streetId?: number | string;
   type: string;
   title?: string;
   ossKey: string;
@@ -35,6 +37,7 @@ export interface MediaForm {
 }
 
 export interface MediaQuery extends PageQuery {
+  streetId?: number | string;
   type?: string;
   status?: string;
   keyword?: string;

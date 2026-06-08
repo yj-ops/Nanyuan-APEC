@@ -78,7 +78,7 @@ const route = useRoute();
 
 const navType = computed(() => settingsStore.navType);
 const showLogo = computed(() => settingsStore.sidebarLogo);
-const appTitle = '南园APEC后台管理';
+const appTitle = '智慧街区数字导览平台';
 const currentTitle = computed(() => String(route.meta.title || '控制台'));
 const searchMenuRef = ref<InstanceType<typeof SearchMenu>>();
 

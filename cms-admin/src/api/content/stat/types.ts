@@ -1,4 +1,5 @@
 export interface StatOverview {
+  streetId?: number | string;
   totalEvents: number;
   pageViews: number;
   shares: number;

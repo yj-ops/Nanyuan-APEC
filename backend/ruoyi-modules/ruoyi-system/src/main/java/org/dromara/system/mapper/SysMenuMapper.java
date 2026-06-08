@@ -1,6 +1,8 @@
 package org.dromara.system.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
@@ -18,6 +20,15 @@ import java.util.Set;
  * @author Lion Li
  */
 public interface SysMenuMapper extends BaseMapperPlus<SysMenu, SysMenuVo> {
+
+    @Select("""
+            select distinct role_type
+            from cms_user_street_rel
+            where user_id = #{userId}
+              and role_type is not null
+              and role_type <> ''
+        """)
+    List<String> selectStreetRoleTypesByUserId(@Param("userId") Long userId);
 
     /**
      * 构建用户权限菜单 SQL

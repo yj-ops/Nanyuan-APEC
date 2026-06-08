@@ -2,7 +2,7 @@ import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
 import { PoiTopItem, StatOverview } from './types';
 
-export function getStatOverview(params?: { from?: string; to?: string }): AxiosPromise<StatOverview> {
+export function getStatOverview(params?: { streetId?: string | number; from?: string; to?: string }): AxiosPromise<StatOverview> {
   return request({
     url: '/stat/overview',
     method: 'get',
@@ -10,10 +10,10 @@ export function getStatOverview(params?: { from?: string; to?: string }): AxiosP
   });
 }
 
-export function getPoiTop(n = 10): AxiosPromise<PoiTopItem[]> {
+export function getPoiTop(n = 10, params?: { streetId?: string | number; from?: string; to?: string }): AxiosPromise<PoiTopItem[]> {
   return request({
     url: '/stat/poi/top',
     method: 'get',
-    params: { n }
+    params: { n, ...params }
   });
 }

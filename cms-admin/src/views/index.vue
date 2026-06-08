@@ -2,12 +2,12 @@
   <div class="app-container cms-dashboard">
     <section class="overview-strip">
       <div class="workspace-title">
-        <p>APEC Garden Console</p>
-        <h1>南园APEC后台管理</h1>
-        <span>围绕 iN 城市广场，统一管理点位、路线、活动、素材和前台展示配置。</span>
+        <p>Smart Block Console</p>
+        <h1>智慧街区数字导览平台</h1>
+        <span>统一管理多街道站点配置、点位、路线、活动、素材和前台发布内容。</span>
       </div>
       <div class="workspace-actions">
-        <el-button type="primary" icon="Edit" @click="go('/content/config')">配置首页</el-button>
+        <el-button type="primary" icon="Edit" @click="go('/content/config')">配置站点</el-button>
         <el-button icon="Plus" @click="go('/content/poi')">新增点位</el-button>
       </div>
     </section>
@@ -116,6 +116,7 @@
 
 <script setup name="Index" lang="ts">
 import { getStatOverview } from '@/api/content/stat';
+import { listManageableStreet } from '@/api/content/street';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -135,7 +136,8 @@ const metrics = computed(() => [
 ]);
 
 const quickActions = [
-  { title: '站点配置', desc: '改首页标题、简介、分享文案和展示开关', icon: 'edit', path: '/content/config' },
+  { title: '街道管理', desc: '维护街道档案、路径和管理授权', icon: 'company', path: '/content/street' },
+  { title: '站点配置', desc: '按街道保存草稿、发布和下架前台配置', icon: 'edit', path: '/content/config' },
   { title: '点位管理', desc: '维护 APEC 与南园点位、多语言和坐标', icon: 'poi', path: '/content/poi' },
   { title: '路线管理', desc: '配置推荐游览路线和飞行顺序', icon: 'guide', path: '/content/route' },
   { title: '素材与视频', desc: '管理图片、视频、模型和全景资源', icon: 'media', path: '/content/media' },
@@ -144,9 +146,9 @@ const quickActions = [
 ];
 
 const tasks = [
-  { title: '已完成后台基础接口', desc: '点位、配置、素材、路线、活动、统计模块已接入。', type: 'success', hollow: false },
-  { title: '继续完善运营体验', desc: '把配置项做得更通俗，减少运营接触代码字段。', type: 'primary', hollow: false },
-  { title: '下一步联通公开前台', desc: '前台按 /public/config、/public/route、/public/activity 读取后台配置。', type: 'info', hollow: true }
+  { title: '多街道站点配置闭环', desc: '街道管理、站点草稿、发布快照和公开接口已接入。', type: 'success', hollow: false },
+  { title: '继续扩展内容隔离', desc: '点位、路线、素材等模块后续按 street_id 过滤。', type: 'primary', hollow: false },
+  { title: '公开前台识别街道', desc: '前台可按 X-Street-Code 读取 /public/site/config。', type: 'info', hollow: true }
 ];
 
 const switches = [
@@ -155,7 +157,7 @@ const switches = [
   { title: '分享入口', desc: '控制二维码与分享卡片是否启用' }
 ];
 
-const capabilities = ['配置读取', '点位 CRUD', '素材登记', '路线管理', '活动横幅', '公开接口', '埋点统计'];
+const capabilities = ['街道管理', '街道授权', '站点草稿', '发布快照', '公开接口', '点位 CRUD', '路线管理', '素材登记'];
 
 const go = (path: string) => {
   router.push(path);
@@ -163,7 +165,9 @@ const go = (path: string) => {
 
 const loadStats = async () => {
   try {
-    const res = await getStatOverview();
+    const streetRes = await listManageableStreet();
+    const streetId = streetRes.data?.[0]?.id;
+    const res = await getStatOverview({ streetId });
     Object.assign(stat, res.data || {});
   } catch {
     // 控制台数据只是辅助展示，接口不可用时保持 0，不影响后台入口使用。

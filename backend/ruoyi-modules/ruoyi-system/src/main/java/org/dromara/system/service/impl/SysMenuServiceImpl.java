@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
@@ -44,6 +45,81 @@ import java.util.Set;
 @RequiredArgsConstructor
 @Service
 public class SysMenuServiceImpl implements ISysMenuService {
+
+    private static final Set<String> STREET_READ_PERMISSIONS = Set.of(
+        "cms:street:list",
+        "cms:street:query"
+    );
+
+    private static final Set<String> STREET_MANAGE_PERMISSIONS = Set.of(
+        "cms:street:list",
+        "cms:street:query",
+        "cms:street:add",
+        "cms:street:edit",
+        "cms:street:remove",
+        "cms:street:auth",
+        "cms:streetUser:list",
+        "cms:streetUser:query",
+        "cms:streetUser:auth",
+        "cms:streetAuth:list",
+        "cms:streetAuth:auth"
+    );
+
+    private static final Set<String> CONTENT_EDIT_PERMISSIONS = Set.of(
+        "cms:siteConfig:query",
+        "cms:siteConfig:edit",
+        "cms:siteConfig:publish",
+        "content:config:list",
+        "content:config:query",
+        "content:config:add",
+        "content:config:edit",
+        "content:config:remove",
+        "content:tag:list",
+        "content:tag:query",
+        "content:tag:add",
+        "content:tag:edit",
+        "content:tag:remove",
+        "content:poi:list",
+        "content:poi:query",
+        "content:poi:add",
+        "content:poi:edit",
+        "content:poi:remove",
+        "content:route:list",
+        "content:route:query",
+        "content:route:add",
+        "content:route:edit",
+        "content:route:remove",
+        "content:activity:list",
+        "content:activity:query",
+        "content:activity:add",
+        "content:activity:edit",
+        "content:activity:remove",
+        "content:qrcode:list",
+        "content:qrcode:query",
+        "content:qrcode:add",
+        "content:i18n:list",
+        "content:i18n:edit"
+    );
+
+    private static final Set<String> MEDIA_EDIT_PERMISSIONS = Set.of(
+        "content:poi:list",
+        "content:poi:query",
+        "content:media:list",
+        "content:media:query",
+        "content:media:add",
+        "content:media:edit",
+        "content:media:remove",
+        "content:pano:list",
+        "content:pano:query",
+        "content:pano:add",
+        "content:pano:edit",
+        "content:pano:remove",
+        "system:oss:upload"
+    );
+
+    private static final Set<String> DATA_VIEW_PERMISSIONS = Set.of(
+        "content:stat:query"
+    );
 
     private final SysMenuMapper baseMapper;
     private final SysRoleMapper roleMapper;
@@ -83,7 +159,8 @@ public class SysMenuServiceImpl implements ISysMenuService {
                 .eq(StringUtils.isNotBlank(menu.getMenuType()), SysMenu::getMenuType, menu.getMenuType())
                 .eq(ObjectUtil.isNotNull(menu.getParentId()), SysMenu::getParentId, menu.getParentId())
                 .orderByAsc(SysMenu::getParentId)
-                .orderByAsc(SysMenu::getOrderNum));
+                .orderByAsc(SysMenu::getOrderNum)
+                .orderByAsc(SysMenu::getMenuId));
         return menuList;
     }
 
@@ -95,7 +172,9 @@ public class SysMenuServiceImpl implements ISysMenuService {
      */
     @Override
     public Set<String> selectMenuPermsByUserId(Long userId) {
-        return baseMapper.selectMenuPermsByUserId(userId);
+        Set<String> permissions = new HashSet<>(baseMapper.selectMenuPermsByUserId(userId));
+        permissions.addAll(resolveStreetCmsPermissions(userId));
+        return permissions;
     }
 
     /**
@@ -121,13 +200,20 @@ public class SysMenuServiceImpl implements ISysMenuService {
         if (LoginHelper.isSuperAdmin(userId)) {
             menus = baseMapper.selectMenuTreeAll();
         } else {
+            Set<Long> streetCmsMenuIds = resolveStreetCmsMenuIds(userId);
             LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
-            menus = baseMapper.selectList(
-                wrapper.in(SysMenu::getMenuType, SystemConstants.TYPE_DIR, SystemConstants.TYPE_MENU)
-                    .eq(SysMenu::getStatus, SystemConstants.NORMAL)
-                    .inSql(SysMenu::getMenuId, baseMapper.buildMenuByUserSql(userId))
-                    .orderByAsc(SysMenu::getParentId)
-                    .orderByAsc(SysMenu::getOrderNum));
+            wrapper.in(SysMenu::getMenuType, SystemConstants.TYPE_DIR, SystemConstants.TYPE_MENU)
+                .eq(SysMenu::getStatus, SystemConstants.NORMAL)
+                .and(w -> {
+                    w.inSql(SysMenu::getMenuId, baseMapper.buildMenuByUserSql(userId));
+                    if (CollUtil.isNotEmpty(streetCmsMenuIds)) {
+                        w.or().in(SysMenu::getMenuId, streetCmsMenuIds);
+                    }
+                })
+                .orderByAsc(SysMenu::getParentId)
+                .orderByAsc(SysMenu::getOrderNum)
+                .orderByAsc(SysMenu::getMenuId);
+            menus = baseMapper.selectList(wrapper);
         }
         return getChildPerms(menus, Constants.TOP_PARENT_ID);
     }
@@ -373,18 +459,17 @@ public class SysMenuServiceImpl implements ISysMenuService {
         long menuId = ObjectUtil.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
         Long parentId = menu.getParentId();
         String path = menu.getPath();
-        String routeName = StringUtils.isEmpty(menu.getRouteName()) ? path : menu.getRouteName();
+        if (StringUtils.isBlank(path)) {
+            return true;
+        }
         List<SysMenu> sysMenuList = baseMapper.selectList(
             new LambdaQueryWrapper<SysMenu>()
                 .in(SysMenu::getMenuType, SystemConstants.TYPE_DIR, SystemConstants.TYPE_MENU)
-                .and(w ->
-                    w.eq(SysMenu::getPath, path).or().eq(SysMenu::getPath, routeName)
-                ));
+                .eq(SysMenu::getPath, path));
         for (SysMenu sysMenu : sysMenuList) {
             if (!sysMenu.getMenuId().equals(menuId)) {
                 Long dbParentId = sysMenu.getParentId();
                 String dbPath = sysMenu.getPath();
-                String dbRouteName = StringUtils.isEmpty(sysMenu.getRouteName()) ? dbPath : sysMenu.getRouteName();
                 if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.equals(dbParentId)) {
                     log.warn("[同级路由冲突] 同级下已存在相同路由路径 '{}'，冲突菜单：{}", dbPath, sysMenu.getMenuName());
                     return false;
@@ -393,14 +478,59 @@ public class SysMenuServiceImpl implements ISysMenuService {
                     && Constants.TOP_PARENT_ID.equals(dbParentId)) {
                     log.warn("[根目录路由冲突] 根目录下路由 '{}' 必须唯一，已被菜单 '{}' 占用", path, sysMenu.getMenuName());
                     return false;
-                } else if (StringUtils.equalsAnyIgnoreCase(routeName, dbRouteName)
-                    && sysMenu.getMenuType().equals(menu.getMenuType())) {
-                    log.warn("[路由名称冲突] 路由名称 '{}' 需全局唯一，已被菜单 '{}' 使用", routeName, sysMenu.getMenuName());
-                    return false;
                 }
             }
         }
         return true;
+    }
+
+    private Set<Long> resolveStreetCmsMenuIds(Long userId) {
+        Set<String> roleTypes = resolveStreetRoleTypes(userId);
+        if (CollUtil.isEmpty(roleTypes)) {
+            return Set.of();
+        }
+        Set<Long> menuIds = new HashSet<>();
+        menuIds.add(9000L);
+        roleTypes.forEach(roleType -> {
+            switch (roleType) {
+                case "admin" -> menuIds.addAll(Set.of(9001L, 9016L, 9002L, 9003L, 9004L, 9005L, 9006L, 9007L, 9008L, 9009L));
+                case "editor" -> menuIds.addAll(Set.of(9002L, 9003L, 9004L, 9005L, 9007L, 9008L));
+                case "media" -> menuIds.addAll(Set.of(9004L, 9006L));
+                case "viewer" -> menuIds.add(9009L);
+                default -> {
+                }
+            }
+        });
+        return menuIds;
+    }
+
+    private Set<String> resolveStreetCmsPermissions(Long userId) {
+        Set<String> roleTypes = resolveStreetRoleTypes(userId);
+        if (CollUtil.isEmpty(roleTypes)) {
+            return Set.of();
+        }
+        Set<String> permissions = new HashSet<>();
+        permissions.addAll(STREET_READ_PERMISSIONS);
+        roleTypes.forEach(roleType -> {
+            switch (roleType) {
+                case "admin" -> {
+                    permissions.addAll(STREET_MANAGE_PERMISSIONS);
+                    permissions.addAll(CONTENT_EDIT_PERMISSIONS);
+                    permissions.addAll(MEDIA_EDIT_PERMISSIONS);
+                    permissions.addAll(DATA_VIEW_PERMISSIONS);
+                }
+                case "editor" -> permissions.addAll(CONTENT_EDIT_PERMISSIONS);
+                case "media" -> permissions.addAll(MEDIA_EDIT_PERMISSIONS);
+                case "viewer" -> permissions.addAll(DATA_VIEW_PERMISSIONS);
+                default -> {
+                }
+            }
+        });
+        return permissions;
+    }
+
+    private Set<String> resolveStreetRoleTypes(Long userId) {
+        return new HashSet<>(baseMapper.selectStreetRoleTypesByUserId(userId));
     }
 
     /**

@@ -41,6 +41,14 @@ export function updateRouteEnabled(id: string | number, enabled: number) {
   });
 }
 
+export function updateRoutePublishStatus(id: string | number, publishStatus: string) {
+  return request({
+    url: '/content/route/' + id + '/publish-status',
+    method: 'put',
+    data: { publishStatus }
+  });
+}
+
 export function replaceRouteStops(id: string | number, data: RouteStopItem[]) {
   return request({
     url: '/content/route/' + id + '/stops',

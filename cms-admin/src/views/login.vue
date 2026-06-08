@@ -2,10 +2,10 @@
   <div class="login">
     <div class="login-shell">
       <section class="brand-panel">
-        <p class="brand-kicker">NANYUAN APEC CMS</p>
-        <h1 class="brand-title">南园APEC后台管理</h1>
+        <p class="brand-kicker">SMART BLOCK CMS</p>
+        <h1 class="brand-title">智慧街区数字导览平台</h1>
         <p class="brand-copy">
-          统一维护点位内容、首页配置、分享信息、图片视频和后续全景入口，继续按开发文档推进内容管理后台。
+          统一维护多街道站点、点位内容、路线活动、素材资源和发布配置，支撑一套前台按街道独立展示。
         </p>
       </section>
 

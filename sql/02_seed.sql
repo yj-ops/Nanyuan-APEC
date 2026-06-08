@@ -1,42 +1,107 @@
 -- ============================================================
--- 南园 APEC 数字花园 - 种子数据
--- 包含：5 个标签、21 个 APEC 经济体、20 个南园锦囊、3 条推荐路线
+-- 智慧街区数字导览平台 - 种子数据
+-- 包含：南园街道 CMS 基础数据、5 个标签、21 个 APEC 经济体、20 个南园锦囊、3 条推荐路线
 -- ============================================================
 
 SET NAMES utf8mb4;
 
+-- ----------- 多街道基础数据 -----------
+INSERT INTO cms_street (id, street_code, street_name, short_name, path_prefix, status, sort_order, remark) VALUES
+(1, 'nanyuan', '南园街道', '南园', '/nanyuan', 1, 1, '首期默认街道');
+
+INSERT INTO cms_user_street_rel (user_id, street_id, role_type) VALUES
+(1, 1, 'admin');
+
+INSERT INTO cms_site_config (
+  street_id, site_name_zh, site_name_en, site_slogan, home_title, home_subtitle, home_intro,
+  logo_url, share_title, share_desc, share_image, default_theme, theme_config,
+  default_lng, default_lat, default_zoom, enable_theme_switch, enable_language_switch,
+  footer_text, status, publish_status, published_snapshot, published_time, remark
+) VALUES
+(
+  1,
+  '南园街道数字导览',
+  'Nanyuan Digital Guide',
+  '在南园，遇见亚太',
+  '南园街道数字导览',
+  '以 iN 城市广场为中心入口',
+  '从 iN 城市广场出发，串联南园街区与 APEC 21 个经济体的数字文化体验。',
+  '',
+  '南园街道数字导览',
+  '从 iN 城市广场出发，连接南园与亚太文化体验。',
+  '',
+  'liquid-light',
+  JSON_OBJECT('primaryColor', '#2BB6A6', 'accentColor', '#F7B500'),
+  114.062000,
+  22.540500,
+  14,
+  1,
+  1,
+  '智慧街区数字导览平台',
+  1,
+  'published',
+  JSON_OBJECT(
+    'streetId', 1,
+    'streetCode', 'nanyuan',
+    'streetName', '南园街道',
+    'shortName', '南园',
+    'siteNameZh', '南园街道数字导览',
+    'siteNameEn', 'Nanyuan Digital Guide',
+    'siteSlogan', '在南园，遇见亚太',
+    'homeTitle', '南园街道数字导览',
+    'homeSubtitle', '以 iN 城市广场为中心入口',
+    'homeIntro', '从 iN 城市广场出发，串联南园街区与 APEC 21 个经济体的数字文化体验。',
+    'logoUrl', '',
+    'faviconUrl', NULL,
+    'shareTitle', '南园街道数字导览',
+    'shareDesc', '从 iN 城市广场出发，连接南园与亚太文化体验。',
+    'shareImage', '',
+    'defaultTheme', 'liquid-light',
+    'themeConfig', JSON_OBJECT('primaryColor', '#2BB6A6', 'accentColor', '#F7B500'),
+    'defaultLng', 114.062000,
+    'defaultLat', 22.540500,
+    'defaultZoom', 14,
+    'enableThemeSwitch', true,
+    'enableLanguageSwitch', true,
+    'footerText', '智慧街区数字导览平台',
+    'icpText', NULL
+  ),
+  NOW(),
+  '南园街道首期发布配置'
+);
+
 -- ----------- 标签 -----------
-INSERT INTO t_tag (code, name_zh, name_en, color, sort_order) VALUES
-('culture',  '文化', 'Culture',  '#F7B500', 1),
-('food',     '美食', 'Food',     '#FF6B9D', 2),
-('nature',   '自然', 'Nature',   '#3DDC97', 3),
-('shopping', '消费', 'Shopping', '#4DD8C8', 4),
-('heritage', '非遗', 'Heritage', '#F7B500', 5);
+INSERT INTO t_tag (street_id, code, name_zh, name_en, color, sort_order) VALUES
+(1, 'culture',  '文化', 'Culture',  '#F7B500', 1),
+(1, 'food',     '美食', 'Food',     '#FF6B9D', 2),
+(1, 'nature',   '自然', 'Nature',   '#3DDC97', 3),
+(1, 'shopping', '消费', 'Shopping', '#4DD8C8', 4),
+(1, 'heritage', '非遗', 'Heritage', '#F7B500', 5);
 
 -- ----------- APEC 21 经济体 -----------
 -- 注：中国点位坐标直接指向深圳南园
-INSERT INTO t_poi (code, category, country_code, lat, lng, icon_emoji, theme_color, recommend_time, sort_order, enabled) VALUES
-('APEC-AU', 'apec', 'AU', -35.2820,  149.1286, '🏖', '#2BB6A6', '全天', 1,  1),
-('APEC-BN', 'apec', 'BN',   4.9031,  114.9398, '🕌', '#F7B500', '全天', 2,  1),
-('APEC-CA', 'apec', 'CA',  45.4215,  -75.6972, '🍁', '#FF6B9D', '全天', 3,  1),
-('APEC-CL', 'apec', 'CL', -33.4489,  -70.6693, '⛰', '#2BB6A6', '全天', 4,  1),
-('APEC-CN', 'apec', 'CN',  22.5418,  114.0634, '🏙', '#F7B500', '09:00-22:00', 5, 1),
-('APEC-HK', 'apec', 'HK',  22.3193,  114.1694, '🌆', '#F7B500', '全天', 6,  1),
-('APEC-ID', 'apec', 'ID',  -6.2088,  106.8456, '🌴', '#3DDC97', '全天', 7,  1),
-('APEC-JP', 'apec', 'JP',  35.6762,  139.6503, '🗻', '#FF6B9D', '全天', 8,  1),
-('APEC-KR', 'apec', 'KR',  37.5665,  126.9780, '🏯', '#2BB6A6', '全天', 9,  1),
-('APEC-MY', 'apec', 'MY',   3.1390,  101.6869, '🕌', '#4DD8C8', '全天', 10, 1),
-('APEC-MX', 'apec', 'MX',  19.4326,  -99.1332, '🎉', '#FF6B9D', '全天', 11, 1),
-('APEC-NZ', 'apec', 'NZ', -41.2865,  174.7762, '🏔', '#3DDC97', '全天', 12, 1),
-('APEC-PG', 'apec', 'PG',  -9.4438,  147.1803, '🌺', '#F7B500', '全天', 13, 1),
-('APEC-PE', 'apec', 'PE', -12.0464,  -77.0428, '🏛', '#F7B500', '全天', 14, 1),
-('APEC-PH', 'apec', 'PH',  14.5995,  120.9842, '🏝', '#4DD8C8', '全天', 15, 1),
-('APEC-RU', 'apec', 'RU',  55.7558,   37.6173, '❄', '#2BB6A6', '全天', 16, 1),
-('APEC-SG', 'apec', 'SG',   1.3521,  103.8198, '🦁', '#3DDC97', '全天', 17, 1),
-('APEC-TW', 'apec', 'TW',  25.0330,  121.5654, '🏮', '#F7B500', '全天', 18, 1),
-('APEC-TH', 'apec', 'TH',  13.7563,  100.5018, '🐘', '#FF6B9D', '全天', 19, 1),
-('APEC-US', 'apec', 'US',  38.8951,  -77.0364, '🗽', '#2BB6A6', '全天', 20, 1),
-('APEC-VN', 'apec', 'VN',  21.0285,  105.8542, '🌊', '#4DD8C8', '全天', 21, 1);
+INSERT INTO t_poi (code, category, country_code, lat, lng, icon_emoji, theme_color, recommend_time, sort_order, enabled, publish_status) VALUES
+('APEC-AU', 'apec', 'AU', -35.2820,  149.1286, '🏖', '#2BB6A6', '全天', 1,  1, 'published'),
+('APEC-BN', 'apec', 'BN',   4.9031,  114.9398, '🕌', '#F7B500', '全天', 2,  1, 'published'),
+('APEC-CA', 'apec', 'CA',  45.4215,  -75.6972, '🍁', '#FF6B9D', '全天', 3,  1, 'published'),
+('APEC-CL', 'apec', 'CL', -33.4489,  -70.6693, '⛰', '#2BB6A6', '全天', 4,  1, 'published'),
+('APEC-CN', 'apec', 'CN',  22.5418,  114.0634, '🏙', '#F7B500', '09:00-22:00', 5, 1, 'published'),
+('APEC-HK', 'apec', 'HK',  22.3193,  114.1694, '🌆', '#F7B500', '全天', 6,  1, 'published'),
+('APEC-ID', 'apec', 'ID',  -6.2088,  106.8456, '🌴', '#3DDC97', '全天', 7,  1, 'published'),
+('APEC-JP', 'apec', 'JP',  35.6762,  139.6503, '🗻', '#FF6B9D', '全天', 8,  1, 'published'),
+('APEC-KR', 'apec', 'KR',  37.5665,  126.9780, '🏯', '#2BB6A6', '全天', 9,  1, 'published'),
+('APEC-MY', 'apec', 'MY',   3.1390,  101.6869, '🕌', '#4DD8C8', '全天', 10, 1, 'published'),
+('APEC-MX', 'apec', 'MX',  19.4326,  -99.1332, '🎉', '#FF6B9D', '全天', 11, 1, 'published'),
+('APEC-NZ', 'apec', 'NZ', -41.2865,  174.7762, '🏔', '#3DDC97', '全天', 12, 1, 'published'),
+('APEC-PG', 'apec', 'PG',  -9.4438,  147.1803, '🌺', '#F7B500', '全天', 13, 1, 'published'),
+('APEC-PE', 'apec', 'PE', -12.0464,  -77.0428, '🏛', '#F7B500', '全天', 14, 1, 'published'),
+('APEC-PH', 'apec', 'PH',  14.5995,  120.9842, '🏝', '#4DD8C8', '全天', 15, 1, 'published'),
+('APEC-RU', 'apec', 'RU',  55.7558,   37.6173, '❄', '#2BB6A6', '全天', 16, 1, 'published'),
+('APEC-SG', 'apec', 'SG',   1.3521,  103.8198, '🦁', '#3DDC97', '全天', 17, 1, 'published'),
+('APEC-TW', 'apec', 'TW',  25.0330,  121.5654, '🏮', '#F7B500', '全天', 18, 1, 'published'),
+('APEC-TH', 'apec', 'TH',  13.7563,  100.5018, '🐘', '#FF6B9D', '全天', 19, 1, 'published'),
+('APEC-US', 'apec', 'US',  38.8951,  -77.0364, '🗽', '#2BB6A6', '全天', 20, 1, 'published'),
+('APEC-VN', 'apec', 'VN',  21.0285,  105.8542, '🌊', '#4DD8C8', '全天', 21, 1, 'published');
 
 -- APEC 三语（中/英 核心示例 + 重点国家代表性条目）
 INSERT INTO t_poi_i18n (poi_id, locale, name, subtitle, keyword, desc_plain)
@@ -82,7 +147,7 @@ SELECT p.id, 'en-US', n.name_en, n.subtitle_en, n.keyword_en, n.desc_en FROM t_p
   SELECT 'APEC-PE', 'Peru',            'Machu Picchu',                        'Inca Legend',       'The lost city in the highlands — testament to the Incas.' UNION ALL
   SELECT 'APEC-PH', 'Philippines',     'Boracay & Rice Terraces',             'Archipelago',       'White-sand isles meet ancient mountain terraces.' UNION ALL
   SELECT 'APEC-RU', 'Russia',          'Lake Baikal & Red Square',            'Ice & Architecture','Baikal''s depth echoed by Red Square''s grandeur.' UNION ALL
-  SELECT 'APEC-SG', 'Singapore',       'Gardens by the Bay',                  'Garden City',       'The city is a garden; the garden is the city.' UNION ALL
+  SELECT 'APEC-SG', 'Singapore',       'Gardens by the Bay',                  'Garden City',       'The city is a garden, and the garden is the city.' UNION ALL
   SELECT 'APEC-TW', 'Chinese Taipei',  'Taipei 101 & Night Markets',          'Peaks & Markets',   'Skyscraper meets the bustle of night-market fires.' UNION ALL
   SELECT 'APEC-TH', 'Thailand',        'Grand Palace & Floating Market',      'Land of Smiles',    'Golden palaces and warm waters of the floating markets.' UNION ALL
   SELECT 'APEC-US', 'United States',   'Grand Canyon & Cities',               'Natural Grandeur',  'The Grand Canyon''s majesty and boundless national parks.' UNION ALL
@@ -90,27 +155,27 @@ SELECT p.id, 'en-US', n.name_en, n.subtitle_en, n.keyword_en, n.desc_en FROM t_p
 ) n ON p.code = n.code;
 
 -- ----------- 南园 20 锦囊点位 -----------
-INSERT INTO t_poi (code, category, lat, lng, icon_emoji, theme_color, recommend_time, sort_order, enabled) VALUES
-('NY-GJWHZX',       'nanyuan', 22.5423, 114.0631, '🎭', '#F7B500', '09:00-18:00', 101, 1),
-('NY-TAOCI',        'nanyuan', 22.5432, 114.0645, '🏺', '#FF6B9D', '10:00-17:00', 102, 1),
-('NY-INPLAZA',      'nanyuan', 22.5405, 114.0620, '🛍', '#4DD8C8', '10:00-22:00', 103, 1),
-('NY-XINYUEHUI',    'nanyuan', 22.5398, 114.0608, '🏬', '#2BB6A6', '10:00-22:00', 104, 1),
-('NY-WALMART',      'nanyuan', 22.5386, 114.0595, '🛒', '#3DDC97', '08:00-22:00', 105, 1),
-('NY-LIANGLIANG',   'nanyuan', 22.5412, 114.0637, '🦀', '#FF6B9D', '11:00-22:00', 106, 1),
-('NY-APEC-MARKET',  'nanyuan', 22.5417, 114.0628, '🎪', '#F7B500', '活动期间',   107, 1),
-('NY-YUANCHUANG',   'nanyuan', 22.5428, 114.0615, '💡', '#4DD8C8', '09:00-18:00', 108, 1),
-('NY-BIDAO',        'nanyuan', 22.5370, 114.0680, '🌿', '#3DDC97', '全天',       109, 1),
-('NY-2NDHAND',      'nanyuan', 22.5401, 114.0662, '📱', '#2BB6A6', '10:00-20:00', 110, 1),
-('NY-BADENG',       'nanyuan', 22.5395, 114.0601, '🏘', '#F7B500', '全天',       111, 1),
-('NY-SHAPUTOU',     'nanyuan', 22.5389, 114.0589, '🏮', '#FF6B9D', '全天',       112, 1),
-('NY-CHIWEI',       'nanyuan', 22.5358, 114.0652, '🏘', '#4DD8C8', '全天',       113, 1),
-('NY-YUTIAN',       'nanyuan', 22.5441, 114.0658, '🏯', '#F7B500', '全天',       114, 1),
-('NY-PARTY-SERVICE','nanyuan', 22.5420, 114.0625, '🤝', '#2BB6A6', '09:00-18:00', 115, 1),
-('NY-SHANGBU',      'nanyuan', 22.5437, 114.0612, '🏫', '#3DDC97', '上学时段',   116, 1),
-('NY-HEALTH',       'nanyuan', 22.5408, 114.0623, '🏥', '#FF6B9D', '09:00-17:00', 117, 1),
-('NY-NIGHT',        'nanyuan', 22.5392, 114.0633, '🌃', '#F7B500', '18:00-02:00', 118, 1),
-('NY-FESTIVAL',     'nanyuan', 22.5415, 114.0630, '🎊', '#4DD8C8', '节庆',       119, 1),
-('NY-GATEWAY',      'nanyuan', 22.5403, 114.0645, '🛣', '#2BB6A6', '全天',       120, 1);
+INSERT INTO t_poi (code, category, lat, lng, icon_emoji, theme_color, recommend_time, sort_order, enabled, publish_status) VALUES
+('NY-GJWHZX',       'nanyuan', 22.5423, 114.0631, '🎭', '#F7B500', '09:00-18:00', 101, 1, 'published'),
+('NY-TAOCI',        'nanyuan', 22.5432, 114.0645, '🏺', '#FF6B9D', '10:00-17:00', 102, 1, 'published'),
+('NY-INPLAZA',      'nanyuan', 22.5405, 114.0620, '🛍', '#4DD8C8', '10:00-22:00', 103, 1, 'published'),
+('NY-XINYUEHUI',    'nanyuan', 22.5398, 114.0608, '🏬', '#2BB6A6', '10:00-22:00', 104, 1, 'published'),
+('NY-WALMART',      'nanyuan', 22.5386, 114.0595, '🛒', '#3DDC97', '08:00-22:00', 105, 1, 'published'),
+('NY-LIANGLIANG',   'nanyuan', 22.5412, 114.0637, '🦀', '#FF6B9D', '11:00-22:00', 106, 1, 'published'),
+('NY-APEC-MARKET',  'nanyuan', 22.5417, 114.0628, '🎪', '#F7B500', '活动期间',   107, 1, 'published'),
+('NY-YUANCHUANG',   'nanyuan', 22.5428, 114.0615, '💡', '#4DD8C8', '09:00-18:00', 108, 1, 'published'),
+('NY-BIDAO',        'nanyuan', 22.5370, 114.0680, '🌿', '#3DDC97', '全天',       109, 1, 'published'),
+('NY-2NDHAND',      'nanyuan', 22.5401, 114.0662, '📱', '#2BB6A6', '10:00-20:00', 110, 1, 'published'),
+('NY-BADENG',       'nanyuan', 22.5395, 114.0601, '🏘', '#F7B500', '全天',       111, 1, 'published'),
+('NY-SHAPUTOU',     'nanyuan', 22.5389, 114.0589, '🏮', '#FF6B9D', '全天',       112, 1, 'published'),
+('NY-CHIWEI',       'nanyuan', 22.5358, 114.0652, '🏘', '#4DD8C8', '全天',       113, 1, 'published'),
+('NY-YUTIAN',       'nanyuan', 22.5441, 114.0658, '🏯', '#F7B500', '全天',       114, 1, 'published'),
+('NY-PARTY-SERVICE','nanyuan', 22.5420, 114.0625, '🤝', '#2BB6A6', '09:00-18:00', 115, 1, 'published'),
+('NY-SHANGBU',      'nanyuan', 22.5437, 114.0612, '🏫', '#3DDC97', '上学时段',   116, 1, 'published'),
+('NY-HEALTH',       'nanyuan', 22.5408, 114.0623, '🏥', '#FF6B9D', '09:00-17:00', 117, 1, 'published'),
+('NY-NIGHT',        'nanyuan', 22.5392, 114.0633, '🌃', '#F7B500', '18:00-02:00', 118, 1, 'published'),
+('NY-FESTIVAL',     'nanyuan', 22.5415, 114.0630, '🎊', '#4DD8C8', '节庆',       119, 1, 'published'),
+('NY-GATEWAY',      'nanyuan', 22.5403, 114.0645, '🛣', '#2BB6A6', '全天',       120, 1, 'published');
 
 INSERT INTO t_poi_i18n (poi_id, locale, name, keyword, desc_plain)
 SELECT p.id, 'zh-CN', n.name_zh, n.keyword_zh, n.desc_zh FROM t_poi p JOIN (
@@ -162,21 +227,23 @@ SELECT p.id, 'en-US', n.name_en, n.keyword_en, n.desc_en FROM t_poi p JOIN (
 
 -- 标签关联：APEC 全部打 culture；南园按示例
 INSERT INTO t_poi_tag (poi_id, tag_id)
-SELECT p.id, (SELECT id FROM t_tag WHERE code = 'culture') FROM t_poi p WHERE p.category = 'apec';
+SELECT p.id, (SELECT id FROM t_tag WHERE street_id = 1 AND code = 'culture') FROM t_poi p WHERE p.category = 'apec';
 
 INSERT INTO t_poi_tag (poi_id, tag_id)
 SELECT p.id, t.id FROM t_poi p, t_tag t WHERE
-  (p.code IN ('NY-INPLAZA','NY-XINYUEHUI','NY-WALMART','NY-2NDHAND','NY-NIGHT') AND t.code='shopping')
-  OR (p.code IN ('NY-LIANGLIANG','NY-APEC-MARKET','NY-NIGHT') AND t.code='food')
-  OR (p.code IN ('NY-BIDAO') AND t.code='nature')
-  OR (p.code IN ('NY-TAOCI','NY-GJWHZX','NY-FESTIVAL','NY-BADENG','NY-SHAPUTOU','NY-CHIWEI','NY-YUTIAN') AND t.code='culture')
-  OR (p.code IN ('NY-TAOCI') AND t.code='heritage');
+  t.street_id = 1 AND (
+    (p.code IN ('NY-INPLAZA','NY-XINYUEHUI','NY-WALMART','NY-2NDHAND','NY-NIGHT') AND t.code='shopping')
+    OR (p.code IN ('NY-LIANGLIANG','NY-APEC-MARKET','NY-NIGHT') AND t.code='food')
+    OR (p.code IN ('NY-BIDAO') AND t.code='nature')
+    OR (p.code IN ('NY-TAOCI','NY-GJWHZX','NY-FESTIVAL','NY-BADENG','NY-SHAPUTOU','NY-CHIWEI','NY-YUTIAN') AND t.code='culture')
+    OR (p.code IN ('NY-TAOCI') AND t.code='heritage')
+  );
 
 -- ----------- 推荐路线 -----------
-INSERT INTO t_route (code, name_zh, name_en, duration_min, desc_zh, desc_en, enabled, sort_order) VALUES
-('foreign',  '国际友人半日',     'Half-day for Foreigners', 180, '文化中心-非遗-商圈-美食-碧道',          'Culture Center - Heritage - Mall - Food - Greenway',       1, 1),
-('family',   '社区居民亲子',     'Family Route',            120, 'APEC数字花园-陶瓷-市集-碧道',           'Digital Garden - Ceramics - Market - Greenway',            1, 2),
-('business', '商务访客',         'Business Visitor',         90, '园创空间-商圈商业-南园锦囊-国际友好点',  'Co-creation - Malls - Nanyuan Guide - Intl. friendly points',1, 3);
+INSERT INTO t_route (street_id, code, name_zh, name_en, duration_min, desc_zh, desc_en, enabled, publish_status, sort_order) VALUES
+(1, 'foreign',  '国际友人半日',     'Half-day for Foreigners', 180, '文化中心-非遗-商圈-美食-碧道',          'Culture Center - Heritage - Mall - Food - Greenway',       1, 'published', 1),
+(1, 'family',   '社区居民亲子',     'Family Route',            120, 'APEC数字花园-陶瓷-市集-碧道',           'Digital Garden - Ceramics - Market - Greenway',            1, 'published', 2),
+(1, 'business', '商务访客',         'Business Visitor',         90, '园创空间-商圈商业-南园锦囊-国际友好点',  'Co-creation - Malls - Nanyuan Guide - Intl. friendly points',1, 'published', 3);
 
 -- 路线站点（仅示例：foreign 路线 5 站）
 INSERT INTO t_route_stop (route_id, poi_id, stop_order, stay_seconds, flight_duration_ms)
@@ -196,12 +263,123 @@ SELECT r.id, p.id, x.stop_order, 10, 4500 FROM t_route r JOIN (
 ) x ON r.code = x.rc
 JOIN t_poi p ON p.code = x.pc;
 
+-- ----------- 示例素材与全景绑定（用于前台详情页立刻可见） -----------
+INSERT INTO t_media (street_id, type, title, oss_key, source_url, cover_url, mime, status, copyright) VALUES
+(1, 'image', 'iN 城市广场示例封面', '/nanyuan-map.png', '/nanyuan-map.png', '/nanyuan-map.png', 'image/png', 'ready', 'demo'),
+(1, 'panorama', '南园示例全景入口', '/nanyuan-map.png', '/nanyuan-map.png', '/nanyuan-map.png', 'image/png', 'ready', 'demo');
+
+INSERT INTO t_panorama (street_id, media_id, type, initial_yaw, initial_pitch, hotspots_json)
+SELECT street_id, id, 'equirect', 0, 0, JSON_ARRAY()
+FROM t_media
+WHERE title = '南园示例全景入口';
+
+UPDATE t_poi
+SET cover_media_id = (SELECT id FROM t_media WHERE title = 'iN 城市广场示例封面' LIMIT 1),
+    panorama_id = (SELECT id FROM t_panorama ORDER BY id DESC LIMIT 1)
+WHERE code IN ('NY-INPLAZA', 'APEC-CN');
+
 -- ----------- 基础配置 -----------
-INSERT INTO t_config (cfg_key, cfg_value, cfg_type, scope, remark) VALUES
-('bigscreen.ticker', '国际风情志 · VR 数字文化图谱 · 在南园遇见亚太', 'string', 'bigscreen', '大屏滚动横幅'),
-('theme.default',    'dark',          'string', 'frontend', '默认主题'),
-('theme.lock',       'false',         'bool',   'frontend', '是否锁定主题'),
-('brand.title_zh',   '国际风情志 · VR 数字文化图谱', 'string', 'frontend', '前台标题'),
-('brand.title_en',   'World Vista · VR Cultural Atlas', 'string', 'frontend', '前台英文标题'),
-('brand.subtitle_zh','南园街道 · 民生微实事 · 党群服务中心（文化站）', 'string', 'frontend', '前台副标题'),
-('project.code',     'NY-WV-2026', 'string', 'global', '项目编号');
+INSERT INTO t_config (street_id, cfg_key, cfg_value, cfg_type, scope, remark) VALUES
+(0, 'bigscreen.ticker', '国际风情志 · VR 数字文化图谱 · 在南园遇见亚太', 'string', 'bigscreen', '大屏滚动横幅'),
+(0, 'theme.default',    'dark',          'string', 'frontend', '默认主题'),
+(0, 'theme.lock',       'false',         'bool',   'frontend', '是否锁定主题'),
+(0, 'brand.title_zh',   '智慧街区数字导览平台', 'string', 'frontend', '前台中文标题'),
+(0, 'brand.title_en',   'Smart Block Digital Guide Platform', 'string', 'frontend', '前台英文标题'),
+(0, 'brand.subtitle_zh','以 iN 城市广场为中心入口', 'string', 'frontend', '前台中文副标题'),
+(0, 'brand.subtitle_en','Centered on iN City Plaza', 'string', 'frontend', '前台英文副标题'),
+(0, 'hero.title_zh',    '在南园，遇见亚太', 'string', 'frontend', '首页主标题'),
+(0, 'hero.title_en',    'In Nanyuan, meet Asia-Pacific', 'string', 'frontend', '首页英文主标题'),
+(0, 'hero.subtitle_zh', '从 iN 城市广场出发，串联南园街区与 APEC 21 个经济体的数字文化体验。', 'string', 'frontend', '首页中文简介'),
+(0, 'hero.subtitle_en', 'Start from iN City Plaza and connect Nanyuan with immersive stories from all 21 APEC economies.', 'string', 'frontend', '首页英文简介'),
+(0, 'project.center_zh','iN 城市广场', 'string', 'frontend', '中心定位中文'),
+(0, 'project.center_en','iN City Plaza', 'string', 'frontend', '中心定位英文'),
+(0, 'ui.style',         'Liquid Glass', 'string', 'frontend', '前台视觉风格'),
+(0, 'project.code',     'NY-WV-2026', 'string', 'global', '项目编号');
+
+-- ----------- 分享与微信基础配置 -----------
+INSERT INTO t_config (street_id, cfg_key, cfg_value, cfg_type, scope, remark) VALUES
+(0, 'share.enabled',    'true', 'bool', 'frontend', '是否开启前台分享入口'),
+(0, 'share.title_zh',   '智慧街区数字导览平台', 'string', 'frontend', '分享中文标题'),
+(0, 'share.title_en',   'Smart Block Digital Guide Platform', 'string', 'frontend', '分享英文标题'),
+(0, 'share.desc_zh',    '从 iN 城市广场出发，连接南园与亚太文化体验。', 'string', 'frontend', '分享中文描述'),
+(0, 'share.desc_en',    'Start from iN City Plaza and explore Asia-Pacific stories in Nanyuan.', 'string', 'frontend', '分享英文描述'),
+(0, 'share.cover_url',  '', 'string', 'frontend', '默认分享封面图地址'),
+(0, 'wx.app_id',        '', 'string', 'wechat', '微信公众号 AppID'),
+(0, 'wx.jsapi_ticket',  '', 'string', 'wechat', '微信 JS-SDK ticket，由后续服务刷新');
+
+-- ----------- 前台 UI 词条（可由后台配置管理覆盖） -----------
+INSERT INTO t_config (street_id, cfg_key, cfg_value, cfg_type, scope, remark) VALUES
+(0, 'zh-CN.nav.immersive', '沉浸入口', 'string', 'i18n', '前台导航'),
+(0, 'zh-CN.nav.garden', '风情花园', 'string', 'i18n', '前台导航'),
+(0, 'zh-CN.nav.nanyuan', '南园指南', 'string', 'i18n', '前台导航'),
+(0, 'en-US.nav.immersive', 'Immersive', 'string', 'i18n', 'Frontend navigation'),
+(0, 'en-US.nav.garden', 'World Vista', 'string', 'i18n', 'Frontend navigation'),
+(0, 'en-US.nav.nanyuan', 'Nanyuan Guide', 'string', 'i18n', 'Frontend navigation');
+
+-- ----------- 旧业务数据默认归属南园街道 -----------
+UPDATE t_poi SET street_id = 1 WHERE street_id IS NULL;
+UPDATE t_route SET street_id = 1 WHERE street_id IS NULL;
+UPDATE t_activity SET street_id = 1 WHERE street_id IS NULL;
+UPDATE t_media SET street_id = 1 WHERE street_id IS NULL;
+UPDATE t_panorama p JOIN t_media m ON p.media_id = m.id SET p.street_id = m.street_id WHERE p.street_id IS NULL;
+
+-- ----------- 后台菜单与按钮权限（可重复执行） -----------
+INSERT IGNORE INTO sys_menu (
+  menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache,
+  menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark
+) VALUES
+(9000, '街道 CMS', 0, 8, 'content', NULL, '', 1, 0, 'M', '1', '0', '', 'content', 103, 1, NOW(), NULL, NULL, '智慧街区数字导览平台内容管理'),
+(9001, '街道管理', 9000, 1, 'street', 'content/street/index', '', 1, 0, 'C', '1', '0', 'cms:street:list', 'company', 103, 1, NOW(), NULL, NULL, '街道管理'),
+(9015, '街道人员管理', 9000, 2, 'street-user', 'street-cms/street-user/index', '', 1, 0, 'C', '1', '0', 'cms:streetUser:list', 'user', 103, 1, NOW(), NULL, NULL, '兼容旧街道人员授权入口，前端菜单隐藏'),
+(9016, '街道授权管理', 9000, 3, 'street-auth', 'street-cms/street-auth/index', '', 1, 0, 'C', '0', '0', 'cms:streetAuth:list', 'peoples', 103, 1, NOW(), NULL, NULL, '按人员/按街道查看和维护街道授权'),
+(9002, '站点配置', 9000, 4, 'config', 'content/config/index', '', 1, 0, 'C', '1', '0', 'cms:siteConfig:query', 'edit', 103, 1, NOW(), NULL, NULL, '站点配置'),
+(9003, '标签管理', 9000, 5, 'tag', 'content/tag/index', '', 1, 0, 'C', '1', '0', 'content:tag:list', 'category', 103, 1, NOW(), NULL, NULL, '标签管理'),
+(9004, '点位管理', 9000, 6, 'poi', 'content/poi/index', '', 1, 0, 'C', '1', '0', 'content:poi:list', 'poi', 103, 1, NOW(), NULL, NULL, '点位管理'),
+(9005, '路线管理', 9000, 7, 'route', 'content/route/index', '', 1, 0, 'C', '1', '0', 'content:route:list', 'guide', 103, 1, NOW(), NULL, NULL, '路线管理'),
+(9006, '素材与视频', 9000, 8, 'media', 'content/media/index', '', 1, 0, 'C', '1', '0', 'content:media:list', 'media', 103, 1, NOW(), NULL, NULL, '素材与视频'),
+(9007, '活动横幅', 9000, 9, 'activity', 'content/activity/index', '', 1, 0, 'C', '1', '0', 'content:activity:list', 'date', 103, 1, NOW(), NULL, NULL, '活动横幅'),
+(9008, '二维码管理', 9000, 10, 'qrcode', 'content/qrcode/index', '', 1, 0, 'C', '1', '0', 'content:qrcode:list', 'qrcode', 103, 1, NOW(), NULL, NULL, '二维码管理'),
+(9009, '数据看板', 9000, 11, 'stat', 'content/stat/index', '', 1, 0, 'C', '1', '0', 'content:stat:query', 'chart', 103, 1, NOW(), NULL, NULL, '数据看板');
+
+UPDATE sys_menu SET visible = '0' WHERE menu_id BETWEEN 9000 AND 9016;
+UPDATE sys_menu SET visible = '1' WHERE menu_id = 9015;
+UPDATE sys_menu SET visible = '1' WHERE menu_id IN (101, 103, 104, 130, 131);
+UPDATE sys_menu SET visible = '1' WHERE parent_id IN (101, 103, 104);
+
+INSERT IGNORE INTO sys_menu (
+  menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache,
+  menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark
+) VALUES
+(9010, '街道查询', 9001, 1, '#', '', '', 1, 0, 'F', '0', '0', 'cms:street:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9011, '街道新增', 9001, 2, '#', '', '', 1, 0, 'F', '0', '0', 'cms:street:add', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9012, '街道修改', 9001, 3, '#', '', '', 1, 0, 'F', '0', '0', 'cms:street:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9013, '街道删除', 9001, 4, '#', '', '', 1, 0, 'F', '0', '0', 'cms:street:remove', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9014, '街道授权', 9001, 5, '#', '', '', 1, 0, 'F', '0', '0', 'cms:street:auth', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9017, '街道人员详情', 9015, 1, '#', '', '', 1, 0, 'F', '0', '0', 'cms:streetUser:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9018, '街道人员授权', 9015, 2, '#', '', '', 1, 0, 'F', '0', '0', 'cms:streetUser:auth', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9019, '街道授权维护', 9016, 1, '#', '', '', 1, 0, 'F', '0', '0', 'cms:streetAuth:auth', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9020, '站点保存', 9002, 1, '#', '', '', 1, 0, 'F', '0', '0', 'cms:siteConfig:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9021, '站点发布', 9002, 2, '#', '', '', 1, 0, 'F', '0', '0', 'cms:siteConfig:publish', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9030, '标签查询', 9003, 1, '#', '', '', 1, 0, 'F', '0', '0', 'content:tag:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9031, '标签新增', 9003, 2, '#', '', '', 1, 0, 'F', '0', '0', 'content:tag:add', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9032, '标签修改', 9003, 3, '#', '', '', 1, 0, 'F', '0', '0', 'content:tag:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9033, '标签删除', 9003, 4, '#', '', '', 1, 0, 'F', '0', '0', 'content:tag:remove', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9040, '点位查询', 9004, 1, '#', '', '', 1, 0, 'F', '0', '0', 'content:poi:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9041, '点位新增', 9004, 2, '#', '', '', 1, 0, 'F', '0', '0', 'content:poi:add', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9042, '点位修改', 9004, 3, '#', '', '', 1, 0, 'F', '0', '0', 'content:poi:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9043, '点位删除', 9004, 4, '#', '', '', 1, 0, 'F', '0', '0', 'content:poi:remove', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9050, '路线查询', 9005, 1, '#', '', '', 1, 0, 'F', '0', '0', 'content:route:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9051, '路线新增', 9005, 2, '#', '', '', 1, 0, 'F', '0', '0', 'content:route:add', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9052, '路线修改', 9005, 3, '#', '', '', 1, 0, 'F', '0', '0', 'content:route:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9053, '路线删除', 9005, 4, '#', '', '', 1, 0, 'F', '0', '0', 'content:route:remove', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9060, '素材查询', 9006, 1, '#', '', '', 1, 0, 'F', '0', '0', 'content:media:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9061, '素材新增', 9006, 2, '#', '', '', 1, 0, 'F', '0', '0', 'content:media:add', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9062, '素材修改', 9006, 3, '#', '', '', 1, 0, 'F', '0', '0', 'content:media:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9063, '素材删除', 9006, 4, '#', '', '', 1, 0, 'F', '0', '0', 'content:media:remove', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9064, '素材上传', 9006, 5, '#', '', '', 1, 0, 'F', '0', '0', 'system:oss:upload', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9070, '活动查询', 9007, 1, '#', '', '', 1, 0, 'F', '0', '0', 'content:activity:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9071, '活动新增', 9007, 2, '#', '', '', 1, 0, 'F', '0', '0', 'content:activity:add', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9072, '活动修改', 9007, 3, '#', '', '', 1, 0, 'F', '0', '0', 'content:activity:edit', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9073, '活动删除', 9007, 4, '#', '', '', 1, 0, 'F', '0', '0', 'content:activity:remove', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9080, '二维码查询', 9008, 1, '#', '', '', 1, 0, 'F', '0', '0', 'content:qrcode:query', '#', 103, 1, NOW(), NULL, NULL, ''),
+(9081, '二维码生成', 9008, 2, '#', '', '', 1, 0, 'F', '0', '0', 'content:qrcode:add', '#', 103, 1, NOW(), NULL, NULL, '');

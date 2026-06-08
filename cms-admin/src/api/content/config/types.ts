@@ -1,5 +1,6 @@
 export interface ContentConfigVO extends BaseEntity {
   id: number | string;
+  streetId?: number | string;
   cfgKey: string;
   cfgValue?: string;
   cfgType?: string;
@@ -9,6 +10,7 @@ export interface ContentConfigVO extends BaseEntity {
 
 export interface ContentConfigForm {
   id?: number | string;
+  streetId?: number | string;
   cfgKey: string;
   cfgValue?: string;
   cfgType?: string;
@@ -17,6 +19,7 @@ export interface ContentConfigForm {
 }
 
 export interface ContentConfigQuery extends PageQuery {
+  streetId?: number | string;
   scope?: string;
   keyword?: string;
 }
